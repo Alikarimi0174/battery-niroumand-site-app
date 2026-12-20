@@ -1,0 +1,6 @@
+{
+  "name": "باتری نیرومند",
+  "description": "اپلیکیشن فروش، بازاریابی، خدمات پس از فروش و دستیار هوشمند باتری نیرومند",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

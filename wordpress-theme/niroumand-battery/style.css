@@ -1,0 +1,964 @@
+/*
+Theme Name: Niroumand Battery (باتری نیرومند)
+Theme URI: https://www.niroumand.ir
+Author: شرکت باتری نیرومند
+Author URI: https://www.niroumand.ir
+Description: قالب اختصاصی راست‌به‌چپ (RTL) وردپرس و ووکامرس برای شرکت باتری نیرومند با تم مشکی و سفید، رنگ سبز فسفری، فونت‌های ساحل/شبنم/وزیر کد، محاسبه‌گر آمپر باتری بر اساس مدل خودرو، مشاوره سریع و داشبورد مدیریت.
+Version: 1.0.0
+Requires at least: 6.2
+Tested up to: 6.7
+Requires PHP: 7.4
+Text Domain: niroumand-battery
+Tags: e-commerce, rtl-language-support, custom-menu, featured-images, theme-options
+*/
+
+/* ==========================================================================
+   1. Local Persian Font Stack (Sahel / Shabnam / Vazir Code)
+   ========================================================================== */
+@font-face {
+  font-family: "Sahel";
+  src: url("assets/fonts/sahel_light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sahel";
+  src: url("assets/fonts/sahel.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sahel";
+  src: url("assets/fonts/sahel_semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sahel";
+  src: url("assets/fonts/sahel_bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sahel";
+  src: url("assets/fonts/sahel_black.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Shabnam";
+  src: url("assets/fonts/shabnam_thin.ttf") format("truetype");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shabnam";
+  src: url("assets/fonts/shabnam_light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shabnam";
+  src: url("assets/fonts/shabnam.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shabnam";
+  src: url("assets/fonts/shabnam_medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shabnam";
+  src: url("assets/fonts/shabnam_bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazir Code";
+  src: url("assets/fonts/vazir_code.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazir Code";
+  src: url("assets/fonts/vazir_code_hack.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   2. Design Tokens (Matching Powerful Battery Android App)
+   ========================================================================== */
+:root {
+  --pb-green: #39FF14;
+  --pb-green-600: #22E05A;
+  --pb-green-700: #12B84A;
+  --pb-green-ink: #06210C;
+  --pb-radius-card: 20px;
+  --pb-radius-inner: 14px;
+  --pb-radius-input: 12px;
+  --pb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Light Mode Defaults */
+  --pb-bg: #F4F6F4;
+  --pb-surface: #FFFFFF;
+  --pb-muted-surface: #EEF2EF;
+  --pb-text: #0B0F0C;
+  --pb-muted: #5C6660;
+  --pb-border: #E3E8E4;
+  --pb-accent-text: #12B84A;
+  --pb-btn-bg: #0B0F0C;
+  --pb-btn-text: #FFFFFF;
+  --pb-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.10);
+  --pb-header-bg: rgba(255, 255, 255, 0.92);
+}
+
+html[data-theme="dark"] {
+  --pb-bg: #050705;
+  --pb-surface: #0E120F;
+  --pb-muted-surface: #1D241E;
+  --pb-text: #F8FAF8;
+  --pb-muted: #9AA69E;
+  --pb-border: #243028;
+  --pb-accent-text: #39FF14;
+  --pb-btn-bg: #39FF14;
+  --pb-btn-text: #06210C;
+  --pb-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.65);
+  --pb-header-bg: rgba(14, 18, 15, 0.92);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--pb-bg);
+  color: var(--pb-text);
+  font-family: "Shabnam", Tahoma, sans-serif;
+  line-height: 1.75;
+  transition: background-color 0.25s var(--pb-ease), color 0.25s var(--pb-ease);
+}
+
+h1, h2, h3, h4, h5, h6,
+.pb-heading {
+  font-family: "Sahel", "Shabnam", sans-serif;
+  margin-top: 0;
+  color: var(--pb-text);
+  line-height: 1.4;
+}
+
+code, pre, .pb-mono {
+  font-family: "Vazir Code", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.pb-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+/* ==========================================================================
+   3. Header & Navigation Bar
+   ========================================================================== */
+.pb-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: var(--pb-header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--pb-border);
+}
+
+.pb-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 76px;
+  padding: 10px 0;
+}
+
+.pb-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pb-logo-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #050705;
+  border: 1.5px solid rgba(57, 255, 20, 0.55);
+  box-shadow: 0 0 18px rgba(57, 255, 20, 0.28);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pb-logo-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pb-brand-title {
+  font-family: "Sahel", sans-serif;
+  font-weight: 900;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.pb-brand-slogan {
+  font-family: "Sahel", sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--pb-accent-text);
+}
+
+.pb-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pb-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--pb-text);
+  transition: background-color 0.2s var(--pb-ease), color 0.2s var(--pb-ease);
+}
+
+.pb-nav a:hover,
+.pb-nav .current-menu-item > a,
+.pb-nav .active > a {
+  background: var(--pb-btn-bg);
+  color: var(--pb-btn-text);
+}
+
+.pb-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pb-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--pb-border);
+  background: var(--pb-surface);
+  color: var(--pb-text);
+  font-family: "Shabnam", sans-serif;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 0.16s var(--pb-ease), background-color 0.2s var(--pb-ease), border-color 0.2s var(--pb-ease);
+}
+
+.pb-pill-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--pb-accent-text);
+}
+
+.pb-pill-btn.primary {
+  background: var(--pb-btn-bg);
+  color: var(--pb-btn-text);
+  border-color: transparent;
+}
+
+.pb-pill-btn.phosphor {
+  background: var(--pb-green);
+  color: var(--pb-green-ink);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.pb-cart-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--pb-green);
+  color: var(--pb-green-ink);
+  font-family: "Vazir Code", monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.pb-mobile-toggle {
+  display: none;
+}
+
+/* ==========================================================================
+   4. Shared Card, Section, Horizontal Product Scroll & Chips
+   ========================================================================== */
+.pb-section {
+  padding: 20px 0;
+}
+
+.pb-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pb-section-title {
+  font-size: 1.32rem;
+  font-weight: 900;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pb-section-meta {
+  font-family: "Vazir Code", monospace;
+  font-size: 0.85rem;
+  color: var(--pb-accent-text);
+  font-weight: 700;
+}
+
+.pb-card {
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-border);
+  border-radius: var(--pb-radius-card);
+  box-shadow: var(--pb-shadow);
+  padding: 18px;
+}
+
+/* Horizontal Scroll View for Products */
+.pb-scroll-wrap {
+  position: relative;
+}
+
+.pb-products-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 6px 2px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pb-green-600) var(--pb-muted-surface);
+}
+
+.pb-products-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+.pb-products-scroll::-webkit-scrollbar-track {
+  background: var(--pb-muted-surface);
+  border-radius: 999px;
+}
+.pb-products-scroll::-webkit-scrollbar-thumb {
+  background: var(--pb-green-600);
+  border-radius: 999px;
+}
+
+.pb-product-card {
+  flex: 0 0 300px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-border);
+  border-radius: var(--pb-radius-card);
+  padding: 16px;
+  box-shadow: var(--pb-shadow);
+  transition: transform 0.2s var(--pb-ease), border-color 0.2s var(--pb-ease);
+}
+
+.pb-product-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--pb-accent-text);
+}
+
+.pb-product-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pb-ah-badge {
+  width: 58px;
+  height: 58px;
+  border-radius: var(--pb-radius-inner);
+  background: #0B0F0C;
+  border: 1.5px solid rgba(57, 255, 20, 0.45);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: "Vazir Code", monospace;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.pb-ah-badge span {
+  color: var(--pb-green);
+  font-size: 0.7rem;
+}
+
+.pb-product-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.pb-tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--pb-muted-surface);
+  color: var(--pb-text);
+}
+
+.pb-tag.discount {
+  background: var(--pb-green);
+  color: var(--pb-green-ink);
+}
+
+.pb-product-title {
+  font-family: "Sahel", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 0;
+  color: var(--pb-text);
+}
+
+.pb-specs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pb-spec-chip {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--pb-muted-surface);
+  color: var(--pb-muted);
+  font-family: "Vazir Code", monospace;
+  font-size: 0.75rem;
+}
+
+.pb-product-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--pb-border);
+}
+
+.pb-price {
+  font-family: "Vazir Code", monospace;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--pb-text);
+}
+
+.pb-price del {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--pb-muted);
+}
+
+/* Quick Category Chips Row */
+.pb-chips-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.pb-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-border);
+  font-weight: 700;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  box-shadow: var(--pb-shadow);
+  transition: all 0.2s var(--pb-ease);
+}
+
+.pb-cat-chip:hover,
+.pb-cat-chip.active {
+  background: var(--pb-btn-bg);
+  color: var(--pb-btn-text);
+  border-color: transparent;
+}
+
+.pb-cat-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--pb-muted-surface);
+  color: var(--pb-text);
+  font-family: "Vazir Code", monospace;
+  font-size: 0.76rem;
+}
+
+.pb-cat-chip.active .pb-cat-count,
+.pb-cat-chip:hover .pb-cat-count {
+  background: rgba(57, 255, 20, 0.22);
+  color: inherit;
+}
+
+/* Quick Access Grid */
+.pb-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pb-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--pb-radius-card);
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-border);
+  box-shadow: var(--pb-shadow);
+  transition: transform 0.2s var(--pb-ease), border-color 0.2s var(--pb-ease);
+}
+
+.pb-quick-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--pb-accent-text);
+}
+
+.pb-quick-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--pb-muted-surface);
+  color: var(--pb-accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.pb-quick-title {
+  font-family: "Sahel", sans-serif;
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin-bottom: 2px;
+}
+
+.pb-quick-sub {
+  font-size: 0.8rem;
+  color: var(--pb-muted);
+}
+
+/* Hero Banner Grid */
+.pb-hero-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+}
+
+.pb-hero-card {
+  position: relative;
+  min-height: 220px;
+  border-radius: var(--pb-radius-card);
+  overflow: hidden;
+  border: 1px solid var(--pb-border);
+  display: flex;
+  align-items: flex-end;
+}
+
+.pb-hero-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pb-hero-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 20px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.15));
+  color: #FFFFFF;
+}
+
+.pb-hero-overlay h3 {
+  color: #FFFFFF;
+  margin: 8px 0 6px;
+  font-size: 1.2rem;
+}
+
+.pb-hero-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--pb-green);
+  color: var(--pb-green-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* Notice Card */
+.pb-notice-card {
+  background: #0E120F;
+  color: #D5DFD7;
+  border: 1px solid rgba(57, 255, 20, 0.4);
+  border-radius: var(--pb-radius-card);
+  padding: 18px 20px;
+}
+
+.pb-notice-card h4 {
+  color: #FFFFFF;
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   5. Car Battery Amperage Calculator
+   ========================================================================== */
+.pb-calc-card {
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-border);
+  border-radius: var(--pb-radius-card);
+  box-shadow: var(--pb-shadow);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.pb-calc-controls {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.pb-input,
+.pb-select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--pb-radius-input);
+  border: 1px solid var(--pb-border);
+  background: var(--pb-bg);
+  color: var(--pb-text);
+  font-family: "Shabnam", sans-serif;
+  font-size: 0.94rem;
+}
+
+.pb-input:focus,
+.pb-select:focus {
+  outline: none;
+  border-color: var(--pb-accent-text);
+}
+
+.pb-toggle-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pb-opt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--pb-border);
+  background: var(--pb-muted-surface);
+  color: var(--pb-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pb-opt-chip.selected {
+  background: var(--pb-green);
+  color: var(--pb-green-ink);
+  border-color: transparent;
+}
+
+.pb-calc-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--pb-radius-inner);
+  background: rgba(57, 255, 20, 0.12);
+  border: 1px solid rgba(18, 184, 74, 0.45);
+}
+
+/* ==========================================================================
+   6. Quick Advisor Chat & Dashboard
+   ========================================================================== */
+.pb-chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: var(--pb-radius-inner);
+  background: var(--pb-bg);
+  border: 1px solid var(--pb-border);
+}
+
+.pb-chat-msg {
+  max-width: 85%;
+  padding: 12px 15px;
+  border-radius: 16px;
+  font-size: 0.92rem;
+}
+
+.pb-chat-msg.bot {
+  align-self: flex-start;
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-border);
+}
+
+.pb-chat-msg.user {
+  align-self: flex-end;
+  background: var(--pb-btn-bg);
+  color: var(--pb-btn-text);
+}
+
+.pb-chat-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pb-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.pb-stat-value {
+  font-family: "Vazir Code", monospace;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--pb-accent-text);
+}
+
+.pb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.pb-table th,
+.pb-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--pb-border);
+  text-align: right;
+}
+
+.pb-table th {
+  font-family: "Sahel", sans-serif;
+  color: var(--pb-muted);
+}
+
+/* ==========================================================================
+   7. WooCommerce Overrides
+   ========================================================================== */
+.pb-woo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.pb-woo-grid .pb-product-card {
+  flex: initial;
+  width: 100%;
+}
+
+.woocommerce table.shop_table,
+.woocommerce-checkout .woocommerce-billing-fields,
+.woocommerce-checkout #order_review {
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-border) !important;
+  border-radius: var(--pb-radius-card);
+  padding: 16px;
+}
+
+.woocommerce a.button,
+.woocommerce button.button,
+.woocommerce input.button,
+.woocommerce #respond input#submit {
+  border-radius: 999px !important;
+  background: var(--pb-btn-bg) !important;
+  color: var(--pb-btn-text) !important;
+  font-family: "Shabnam", sans-serif !important;
+  font-weight: 700 !important;
+  padding: 10px 20px !important;
+}
+
+.woocommerce-info,
+.woocommerce-message {
+  border-top-color: var(--pb-green-700) !important;
+  background: var(--pb-surface) !important;
+  color: var(--pb-text) !important;
+  border-radius: 14px;
+}
+
+/* ==========================================================================
+   8. Footer
+   ========================================================================== */
+.pb-footer {
+  margin-top: 34px;
+  background: var(--pb-surface);
+  border-top: 1px solid var(--pb-border);
+  padding: 28px 0 22px;
+}
+
+.pb-footer-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 0.8fr;
+  gap: 20px;
+}
+
+.pb-footer-bottom {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pb-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--pb-muted);
+}
+
+/* ==========================================================================
+   9. Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 980px) {
+  .pb-quick-grid,
+  .pb-woo-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pb-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pb-hero-grid,
+  .pb-footer-grid,
+  .pb-calc-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .pb-mobile-toggle {
+    display: inline-flex;
+  }
+  .pb-nav-wrap {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--pb-surface);
+    border-bottom: 1px solid var(--pb-border);
+    padding: 12px 18px;
+  }
+  .pb-nav-wrap.open {
+    display: block;
+  }
+  .pb-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pb-nav a {
+    justify-content: center;
+  }
+  .pb-quick-grid,
+  .pb-woo-grid,
+  .pb-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .pb-brand-slogan {
+    display: none;
+  }
+}

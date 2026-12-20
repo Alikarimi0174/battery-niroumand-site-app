@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated merchant/customer profile and preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "nationalId": { "type": "string" },
+        "registrationCompleted": { "type": "boolean" },
+        "loyaltyPoints": { "type": "integer" },
+        "walletBalance": { "type": "integer" },
+        "onlineOrdersEnabled": { "type": "boolean" },
+        "selectedBranch": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "loyaltyPoints", "walletBalance", "onlineOrdersEnabled", "selectedBranch", "createdAt", "updatedAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "User saved delivery address",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "city": { "type": "string" },
+        "fullAddress": { "type": "string" },
+        "phone": { "type": "string" },
+        "postalCode": { "type": "string" },
+        "defaultAddress": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "city", "fullAddress", "phone", "defaultAddress", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Battery item in shopping cart",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "brand": { "type": "string" },
+        "capacityAh": { "type": "integer" },
+        "qty": { "type": "integer" },
+        "unitPrice": { "type": "integer" },
+        "discountPercent": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "brand", "capacityAh", "qty", "unitPrice", "discountPercent", "createdAt", "updatedAt"]
+    },
+    "FavoriteItem": {
+      "title": "FavoriteItem",
+      "description": "User favorite battery reference",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "createdAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Customer or dealer battery order",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "totalAmount": { "type": "integer" },
+        "discountAmount": { "type": "integer" },
+        "discountCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "PREPARING", "SHIPPED", "DELIVERED", "CANCELLED"] },
+        "paymentMethod": { "type": "string", "enum": ["ONLINE_GATEWAY", "CASH_ON_DELIVERY", "INSTALLMENT"] },
+        "deliveryMethod": { "type": "string", "enum": ["EXPRESS_INSTALL", "COURIER", "BRANCH_PICKUP"] },
+        "addressSummary": { "type": "string" },
+        "itemsCount": { "type": "integer" },
+        "itemsSummary": { "type": "string" },
+        "jalaliDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "totalAmount", "discountAmount", "status", "paymentMethod", "deliveryMethod", "addressSummary", "itemsCount", "itemsSummary", "jalaliDate", "createdAt", "updatedAt"]
+    },
+    "InventoryEntry": {
+      "title": "InventoryEntry",
+      "description": "Warehouse inventory item for Kanban stock board",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "warehouse": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "reorderLevel": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "warehouse", "quantity", "reorderLevel", "createdAt", "updatedAt"]
+    },
+    "CampaignEntry": {
+      "title": "CampaignEntry",
+      "description": "Marketing campaign and discount code entry",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["BANNER", "DISCOUNT", "SMS", "PUSH"] },
+        "discountCode": { "type": "string" },
+        "discountPercent": { "type": "integer" },
+        "budget": { "type": "integer" },
+        "impressions": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "conversions": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "type", "discountPercent", "budget", "impressions", "clicks", "conversions", "active", "createdAt", "updatedAt"]
+    },
+    "WarrantyClaim": {
+      "title": "WarrantyClaim",
+      "description": "After-sales warranty inquiry, replacement, or used trade-in record",
+      "type": "object",
+      "properties": {
+        "serialNumber": { "type": "string" },
+        "claimType": { "type": "string", "enum": ["WARRANTY_CHECK", "REPLACEMENT_REQUEST", "USED_TRADE_IN", "PRE_INSTALL_RETURN", "BATTERY_RETENTION"] },
+        "productName": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "COMPLETED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serialNumber", "claimType", "productName", "status", "createdAt", "updatedAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Customer review for a battery product",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "authorName", "rating", "comment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and store settings"
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "User delivery addresses"
+    },
+    "/users/{userId}/cartItems/{productId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "User shopping cart items"
+    },
+    "/users/{userId}/favorites/{productId}": {
+      "schema": { "$ref": "#/entities/FavoriteItem" },
+      "description": "User favorite products"
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "User orders and tracking"
+    },
+    "/users/{userId}/inventory/{productId}": {
+      "schema": { "$ref": "#/entities/InventoryEntry" },
+      "description": "User seller inventory Kanban items"
+    },
+    "/users/{userId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/CampaignEntry" },
+      "description": "User marketing campaigns and discount codes"
+    },
+    "/users/{userId}/warrantyClaims/{claimId}": {
+      "schema": { "$ref": "#/entities/WarrantyClaim" },
+      "description": "User after-sales warranty and trade-in requests"
+    },
+    "/users/{userId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "User product reviews"
+    }
+  }
+}
