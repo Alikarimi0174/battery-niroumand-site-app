@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NIROUMAND_THEME_VERSION', '2.4.0');
+define('NIROUMAND_THEME_VERSION', '2.5.0');
 
 /**
  * Convert Latin digits to Persian digits.

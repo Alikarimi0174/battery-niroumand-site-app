@@ -8,7 +8,7 @@
  *  3) Amazing Offers (green campaign banner + real countdown + product carousel)
  *  4) Premium product grid (iShop white cards)
  *  5) Promotional discount banners (1 large blue + 2 compact green/phosphor)
- *  6) Best-sellers product carousel with section header + arrows
+ *  6) Why drivers choose Niroumand (deep-blue service box, v2.5.0)
  *  7) Battery amperage calculator (existing component)
  *  8) Quick access + official notice
  *
@@ -260,21 +260,8 @@ get_template_part('template-parts/home/amazing-offers', null, array(
 <!-- 5) Promotional discount banners -->
 <?php get_template_part('template-parts/home/promo-grid'); ?>
 
-<!-- 6) Best sellers carousel with section header + arrows -->
-<?php
-get_template_part('template-parts/home/product-carousel', null, array(
-    'id'         => 'best-sellers-track',
-    'heading_id' => 'isp-bestsellers-title',
-    'variant'    => 'soft',
-    'kicker'     => 'پرفروش‌ترین‌های سری L3',
-    'title'      => 'منتخب مشتریان باتری نیرومند',
-    'subtitle'   => 'مدل‌هایی که بیشترین اعتماد مشتریان را جلب کرده‌اند؛ با کشیدن یا لمس کاروسل، همه محصولات را ببینید.',
-    'link_url'   => $shop_url,
-    'link_label' => 'مشاهده فروشگاه',
-    'products'   => $carousel_products,
-    'seeds'      => empty($carousel_products) ? $seed_carousel : array(),
-));
-?>
+<!-- 6) Why drivers choose Niroumand (replaces best-sellers carousel, v2.5.0) -->
+<?php get_template_part('template-parts/home/why-choose'); ?>
 
 <!-- 6.5) Batteries by vehicle origin + brand (v2.4.0) -->
 <?php

@@ -4,7 +4,7 @@ Theme URI: https://www.niroumand.ir
 Author: شرکت باتری نیرومند
 Author URI: https://www.niroumand.ir
 Description: قالب اختصاصی راست‌به‌چپ (RTL) وردپرس و ووکامرس برای شرکت باتری نیرومند — هویت بصری سبز فسفری و سفید با الهام از iShop؛ اسلایدر Hero، کارت محصول لوکس، پیشنهاد شگفت‌انگیز با تایمر واقعی، بنرهای تبلیغاتی، کاروسل محصولات، محاسبه‌گر آمپر باتری، مشاوره سریع، داشبورد مدیریت و PWA.
-Version: 2.4.0
+Version: 2.5.0
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -6009,3 +6009,70 @@ body.nb-modal-open { overflow: hidden; }
 .nb-suggest a { display: flex; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--pb-ink); text-decoration: none; font-size: 0.88rem; }
 .nb-suggest a.is-active, .nb-suggest a:hover { background: rgba(57, 255, 20, 0.16); }
 .nb-suggest-price { color: var(--pb-accent-text); font-weight: 700; white-space: nowrap; }
+
+/* ==========================================================================
+   20. v2.5.0 — Why Choose Niroumand deep-blue box (homepage)
+   ========================================================================== */
+.nb-why-choose {
+  background:
+    radial-gradient(circle at 88% 0%, rgba(57, 255, 20, 0.14), transparent 42%),
+    linear-gradient(155deg, #1E4F6E 0%, #15394F 100%);
+  color: #FFFFFF;
+  padding: 56px 0;
+  margin: 8px 0 0;
+}
+.nb-why-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 34px;
+  align-items: stretch;
+}
+.nb-why-title {
+  margin: 0 0 22px;
+  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+  line-height: 1.5;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.nb-why-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.nb-why-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  padding: 20px;
+  padding-inline-end: 56px;
+  transition: transform 0.5s var(--pb-spring), border-color 0.25s ease, background-color 0.25s ease;
+}
+.nb-why-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(227, 179, 65, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+}
+.nb-why-ico {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  color: #E3B341;
+  display: flex;
+  transition: transform 0.5s var(--pb-spring);
+}
+.nb-why-card:hover .nb-why-ico { transform: rotate(-8deg) scale(1.12); }
+.nb-why-card h3 { margin: 0 0 8px; font-size: 1.02rem; color: #FFFFFF; }
+.nb-why-card p { margin: 0; color: rgba(255, 255, 255, 0.82); font-size: 0.9rem; line-height: 1.9; }
+.nb-why-card p a { color: #E3B341; font-weight: 800; }
+.nb-why-media { margin: 0; border-radius: 20px; overflow: hidden; min-height: 320px; }
+.nb-why-media img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; display: block; transition: transform 0.8s var(--pb-ease, ease); }
+.nb-why-media:hover img { transform: scale(1.04); }
+@media (max-width: 1024px) {
+  .nb-why-inner { grid-template-columns: minmax(0, 1fr); }
+  .nb-why-media { min-height: 240px; order: -1; }
+}
+@media (max-width: 620px) {
+  .nb-why-cards { grid-template-columns: minmax(0, 1fr); }
+  .nb-why-choose { padding: 38px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-why-card, .nb-why-ico, .nb-why-media img { transition: none; }
+  .nb-why-card:hover { transform: none; }
+}
