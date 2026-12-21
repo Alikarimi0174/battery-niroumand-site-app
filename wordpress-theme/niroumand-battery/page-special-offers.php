@@ -18,6 +18,7 @@ if (class_exists('WooCommerce')) {
 }
 ?>
 <section class="pb-section nb-offers-section">
+    <?php niroumand_render_breadcrumbs(); ?>
     <header class="nb-page-head">
         <span class="isp-kicker">پیشنهادهای ویژه</span>
         <h1 class="pb-section-title">محصولات تخفیف‌دار</h1>

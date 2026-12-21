@@ -44,6 +44,8 @@ function niroumand_get_product_specs($product) {
     $brand = (string) $get('_nb_brand');
     if ($brand !== '') $rows['برند'] = $brand;
     if ($ah > 0) $rows['ظرفیت'] = niroumand_fa_digits($ah) . ' آمپر ساعت';
+    $voltage = (string) $get('_nb_voltage');
+    if ($voltage !== '') $rows['ولتاژ نامی'] = $voltage;
     $type = (string) $get('_nb_battery_type');
     if ($type !== '') $rows['نوع باتری'] = $type;
     $tech = (string) $get('_nb_technology');
@@ -79,6 +81,7 @@ function niroumand_sync_catalog_meta() {
             '_nb_brand'        => 'باتری نیرومند',
             '_nb_battery_type' => 'سیلد کلسیمی',
             '_nb_technology'   => 'سیلد کلسیمی (L3)',
+            '_nb_voltage'      => '۱۲ ولت',
         );
         foreach ($defaults as $key => $value) {
             if ('' === trim((string) get_post_meta($pid, $key, true))) {
@@ -98,6 +101,7 @@ function niroumand_product_spec_fields() {
         '_nb_battery_type'   => 'نوع باتری (مثلاً سیلد کلسیمی)',
         '_nb_technology'     => 'تکنولوژی',
         '_nb_capacity_ah'    => 'ظرفیت (آمپر ساعت)',
+        '_nb_voltage'        => 'ولتاژ نامی',
         '_nb_cca'            => 'جریان استارت سرد CCA',
         '_nb_warranty_months' => 'مدت گارانتی (ماه)',
         '_nb_polarity'       => 'آرایش قطب‌ها',
@@ -291,6 +295,45 @@ function niroumand_seed_info_pages() {
             update_post_meta($id, '_wp_page_template', $template);
         }
     }
+
+    /* Blog posts page (v2.4.0): /blog/ renders index.php via is_home(). */
+    $blog = get_page_by_path('blog');
+    if (!$blog) {
+        $blog_id = wp_insert_post(array(
+            'post_type' => 'page',
+            'post_status' => 'publish',
+            'post_title' => 'مجله باتری نیرومند',
+            'post_name' => 'blog',
+            'post_content' => '',
+        ));
+        $blog = $blog_id && !is_wp_error($blog_id) ? get_post($blog_id) : null;
+    }
+    if ($blog && (int) get_option('page_for_posts', 0) === 0) {
+        update_option('page_for_posts', $blog->ID);
+    }
+    /* The posts page only takes effect when the front page is a static page.
+       The theme renders the homepage from front-page.php either way, so when
+       show_on_front is not "page" yet, point it at a dedicated home page. */
+    if (get_option('show_on_front') !== 'page') {
+        $front = get_page_by_path('home');
+        if (!$front) {
+            $front_id = wp_insert_post(array(
+                'post_type' => 'page',
+                'post_status' => 'publish',
+                'post_title' => 'صفحه اصلی',
+                'post_name' => 'home',
+                'post_content' => '',
+            ));
+            $front = $front_id && !is_wp_error($front_id) ? get_post($front_id) : null;
+        }
+        if ($front) {
+            update_option('show_on_front', 'page');
+            update_option('page_on_front', $front->ID);
+            if ($blog) {
+                update_option('page_for_posts', $blog->ID);
+            }
+        }
+    }
 }
 
 /* ----------------------------------------------------------------------
@@ -321,3 +364,127 @@ function niroumand_handle_contact_form() {
     wp_safe_redirect(add_query_arg('contact_result', $sent ? 'sent' : 'error', $page));
     exit;
 }
+
+/* ----------------------------------------------------------------------
+ * Vehicle database admin (v2.4.0) — profiles editable without code edits.
+ * Stored in the niroumand_car_profiles option; coded defaults are the
+ * fallback and can be restored with one click.
+ * ------------------------------------------------------------------- */
+add_action('admin_menu', function () {
+    add_submenu_page(
+        'niroumand-setup',
+        'بانک خودروها و سازگاری باتری',
+        'بانک خودروها',
+        'manage_options',
+        'niroumand-car-profiles',
+        'niroumand_render_car_profiles_page'
+    );
+});
+
+function niroumand_render_car_profiles_page() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('دسترسی غیرمجاز.', 'niroumand-battery'));
+    }
+    $notice = '';
+    if (isset($_GET['profiles_saved'])) {
+        $notice = 'بانک خودروها ذخیره شد و در محاسبه‌گر، فایندر و فیلتر فروشگاه اعمال می‌شود.';
+    } elseif (isset($_GET['profiles_reset'])) {
+        $notice = 'بانک خودروها به مقادیر پیش‌فرض کد برگشت.';
+    }
+    $current = niroumand_get_car_profiles();
+    $json = wp_json_encode($current, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    ?>
+    <div class="wrap" dir="rtl" style="font-family: Tahoma, sans-serif; max-width: 900px;">
+        <h1>بانک خودروها و سازگاری باتری</h1>
+        <p>هر ردیف یک خودرو است: <code>id</code> یکتا (انگلیسی)، <code>brand</code> سازنده، <code>model</code> مدل، <code>baseAh</code> ظرفیت پایهٔ تأییدشده (مطابق ظرفیت یکی از محصولات فعال)، <code>polarity</code> قطبیت و <code>note</code> یادداشت فنی. فقط خودروهایی را وارد کنید که سازگاری‌شان تأیید شده است؛ داده نادرست یعنی پیشنهاد باتری اشتباه به مشتری.</p>
+        <?php if ($notice !== '') : ?>
+            <div class="notice notice-success is-dismissible"><p><?php echo esc_html($notice); ?></p></div>
+        <?php endif; ?>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+            <input type="hidden" name="action" value="nb_save_car_profiles">
+            <?php wp_nonce_field('nb_car_profiles_save', 'nb_car_profiles_nonce'); ?>
+            <textarea name="nb_car_profiles_json" dir="ltr" rows="22" style="width:100%; font-family: Consolas, monospace;"><?php echo esc_textarea($json); ?></textarea>
+            <p>
+                <button type="submit" class="button button-primary">ذخیره بانک خودروها</button>
+                <button type="submit" name="nb_profiles_reset" value="1" class="button">بازگشت به پیش‌فرض کد</button>
+            </p>
+        </form>
+    </div>
+    <?php
+}
+
+add_action('admin_post_nb_save_car_profiles', function () {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('دسترسی غیرمجاز.', 'niroumand-battery'));
+    }
+    check_admin_referer('nb_car_profiles_save', 'nb_car_profiles_nonce');
+    $redirect = admin_url('admin.php?page=niroumand-car-profiles');
+    if (isset($_POST['nb_profiles_reset'])) {
+        delete_option('niroumand_car_profiles');
+        wp_safe_redirect(add_query_arg('profiles_reset', '1', $redirect));
+        exit;
+    }
+    $raw = isset($_POST['nb_car_profiles_json']) ? wp_unslash($_POST['nb_car_profiles_json']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+    $decoded = json_decode($raw, true);
+    $clean = niroumand_sanitize_car_profiles(is_array($decoded) ? $decoded : array());
+    if (!empty($clean)) {
+        update_option('niroumand_car_profiles', $clean);
+        wp_safe_redirect(add_query_arg('profiles_saved', '1', $redirect));
+    } else {
+        wp_safe_redirect(add_query_arg('profiles_error', '1', $redirect));
+    }
+    exit;
+});
+
+/* ----------------------------------------------------------------------
+ * Product search suggestions (v2.4.0) — read-only, rate-limited by length
+ * ------------------------------------------------------------------- */
+function niroumand_search_suggest() {
+    $q = isset($_GET['q']) ? sanitize_text_field(wp_unslash($_GET['q'])) : '';
+    $q = trim(niroumand_en_digits($q));
+    if (mb_strlen($q, 'UTF-8') < 2 || !class_exists('WooCommerce')) {
+        wp_send_json(array('items' => array()));
+    }
+    $meta_or = array('relation' => 'OR');
+    $meta_or[] = array('key' => '_nb_brand', 'value' => $q, 'compare' => 'LIKE');
+    $meta_or[] = array('key' => '_nb_capacity_ah', 'value' => $q, 'compare' => '=');
+    $meta_or[] = array('key' => '_sku', 'value' => $q, 'compare' => 'LIKE');
+    $found = array();
+    $by_title = new WP_Query(array(
+        'post_type' => 'product',
+        'post_status' => 'publish',
+        'posts_per_page' => 6,
+        's' => $q,
+        'orderby' => 'title',
+        'order' => 'ASC',
+    ));
+    foreach ($by_title->posts as $post) {
+        $found[$post->ID] = $post;
+    }
+    $by_meta = new WP_Query(array(
+        'post_type' => 'product',
+        'post_status' => 'publish',
+        'posts_per_page' => 6,
+        'meta_query' => $meta_or,
+        'orderby' => 'title',
+        'order' => 'ASC',
+    ));
+    foreach ($by_meta->posts as $post) {
+        $found[$post->ID] = $post;
+    }
+    $items = array();
+    foreach (array_slice(array_values($found), 0, 6) as $post) {
+        $product = wc_get_product($post->ID);
+        if (!$product) {
+            continue;
+        }
+        $items[] = array(
+            'title' => $product->get_name(),
+            'url' => get_permalink($post->ID),
+            'price' => niroumand_price_text((float) $product->get_price()),
+        );
+    }
+    wp_send_json(array('items' => $items));
+}
+add_action('wp_ajax_nb_search_suggest', 'niroumand_search_suggest');
+add_action('wp_ajax_nopriv_nb_search_suggest', 'niroumand_search_suggest');

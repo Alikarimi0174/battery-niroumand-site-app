@@ -14,6 +14,7 @@ $brands = array_values(array_unique(array_column($cars, 'brand')));
 $years = range(1404, 1385);
 ?>
 <section class="pb-section nb-finder-section">
+    <?php niroumand_render_breadcrumbs(); ?>
     <header class="nb-page-head">
         <span class="isp-kicker">انتخاب باتری مناسب خودرو</span>
         <h1 class="pb-section-title">باتری مناسب خودروی شما را پیدا کنید</h1>

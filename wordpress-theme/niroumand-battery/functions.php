@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NIROUMAND_THEME_VERSION', '2.3.0');
+define('NIROUMAND_THEME_VERSION', '2.4.0');
 
 /**
  * Convert Latin digits to Persian digits.
@@ -155,6 +155,8 @@ require_once get_template_directory() . '/inc/account.php';
 require_once get_template_directory() . '/inc/checkout.php';
 require_once get_template_directory() . '/inc/sms.php';
 require_once get_template_directory() . '/inc/catalog.php';
+require_once get_template_directory() . '/inc/seo.php';
+require_once get_template_directory() . '/inc/blog-seed.php';
 
 /**
  * HPOS-aware WooCommerce orders admin URL.
@@ -330,9 +332,10 @@ function niroumand_sync_catalog_warranty() {
 }
 
 /**
- * Car profiles mapped to L3 capacities (shared with calculator.js).
+ * Default car profiles mapped to L3 capacities (shared with calculator.js).
+ * Editable from wp-admin > باتری نیرومند > بانک خودروها (option override).
  */
-function niroumand_get_car_profiles() {
+function niroumand_get_default_car_profiles() {
     return array(
         array('id' => 'pride', 'brand' => 'سایپا', 'model' => 'پراید ۱۱۱ / ۱۳۱ / ۱۳۲ / صبا', 'baseAh' => 50, 'polarity' => 'موافق (راست)', 'note' => 'قالب استاندارد، گزینه اقتصادی با استارت مطمئن'),
         array('id' => 'tiba', 'brand' => 'سایپا', 'model' => 'تیبا / تیبا ۲ / ساینا / کوییک', 'baseAh' => 50, 'polarity' => 'موافق (راست)', 'note' => 'برای استفاده شهری ۵۰ آمپر و با آپشن ۵۵ آمپر پیشنهاد می‌شود'),
@@ -347,6 +350,51 @@ function niroumand_get_car_profiles() {
         array('id' => 'mazda3', 'brand' => 'بهمن موتور', 'model' => 'مزدا ۳ / بسترن B30 / فیدلیتی', 'baseAh' => 66, 'polarity' => 'مخالف (چپ)', 'note' => 'مناسب با جای باتری و آمپراژ استاندارد'),
         array('id' => 'nissan_pickup', 'brand' => 'زامیاد', 'model' => 'وانت نیسان / آریسان ۲', 'baseAh' => 74, 'polarity' => 'موافق (راست)', 'note' => 'حداکثر توان استارت ۷۱۰ CCA برای کاربری سنگین و باربری'),
     );
+}
+
+/**
+ * Active car profiles: admin-edited option wins over the coded defaults.
+ */
+function niroumand_get_car_profiles() {
+    $saved = get_option('niroumand_car_profiles', null);
+    if (is_array($saved) && !empty($saved)) {
+        $clean = niroumand_sanitize_car_profiles($saved);
+        if (!empty($clean)) {
+            return $clean;
+        }
+    }
+    return niroumand_get_default_car_profiles();
+}
+
+/**
+ * Validate/normalize a car-profile list coming from the admin editor.
+ */
+function niroumand_sanitize_car_profiles($list) {
+    $out = array();
+    if (!is_array($list)) {
+        return $out;
+    }
+    foreach ($list as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $id = isset($row['id']) ? sanitize_title($row['id']) : '';
+        $brand = isset($row['brand']) ? sanitize_text_field($row['brand']) : '';
+        $model = isset($row['model']) ? sanitize_text_field($row['model']) : '';
+        $ah = isset($row['baseAh']) ? absint($row['baseAh']) : 0;
+        if ($id === '' || $brand === '' || $model === '' || $ah < 20 || $ah > 200) {
+            continue;
+        }
+        $out[] = array(
+            'id' => $id,
+            'brand' => $brand,
+            'model' => $model,
+            'baseAh' => $ah,
+            'polarity' => isset($row['polarity']) ? sanitize_text_field($row['polarity']) : '',
+            'note' => isset($row['note']) ? sanitize_text_field($row['note']) : '',
+        );
+    }
+    return $out;
 }
 
 /**

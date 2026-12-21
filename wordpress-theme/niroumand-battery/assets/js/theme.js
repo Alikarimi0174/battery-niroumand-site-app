@@ -1285,6 +1285,7 @@
             var rows = [
                 ['برند', d.brand],
                 ['ظرفیت', d.ah ? toFaDigits(d.ah) + ' آمپر ساعت' : ''],
+                ['ولتاژ نامی', d.voltage],
                 ['نوع باتری', d.btype],
                 ['تکنولوژی', d.tech],
                 ['جریان استارت سرد (CCA)', d.cca ? toFaDigits(d.cca) : ''],
@@ -1389,6 +1390,101 @@
         });
     }
 
+    /* Homepage finder band (v2.4.0) — hands off to /battery-finder/?car= */
+    function initHomeFinder() {
+        var form = $('#nbHomeFinder');
+        if (!form) return;
+        var brandSel = $('[data-home-brand]', form);
+        var modelSel = $('[data-home-model]', form);
+        var provinceSel = $('[data-home-province]', form);
+        var cityInput = $('[data-home-city]', form);
+        if (brandSel && modelSel) {
+            brandSel.addEventListener('change', function () {
+                var brand = brandSel.value;
+                Array.prototype.forEach.call(modelSel.options, function (opt) {
+                    if (!opt.value) return;
+                    opt.hidden = opt.dataset.brand !== brand;
+                    opt.disabled = opt.dataset.brand !== brand;
+                });
+                modelSel.value = '';
+            });
+        }
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!modelSel || !modelSel.value) {
+                var hint = $('[data-home-hint]', form);
+                if (hint) hint.textContent = 'ابتدا سازنده و مدل خودرو را انتخاب کنید.';
+                return;
+            }
+            try {
+                window.sessionStorage.setItem('nb_delivery', JSON.stringify({
+                    province: provinceSel ? provinceSel.value : '',
+                    city: cityInput ? cityInput.value.trim() : ''
+                }));
+            } catch (err) {}
+            window.location.href = (window.niroumandTheme && window.niroumandTheme.homeUrl ? window.niroumandTheme.homeUrl : '/') + 'battery-finder/?car=' + encodeURIComponent(modelSel.value);
+        });
+    }
+
+    /* Header search autocomplete (v2.4.0) — products by name/brand/Ah/SKU */
+    function initSearchSuggest() {
+        var input = $('#isp-search-input');
+        if (!input) return;
+        var form = input.closest('form');
+        var data = window.niroumandTheme || {};
+        if (!form || !data.ajaxUrl) return;
+        var box = document.createElement('div');
+        box.className = 'nb-suggest';
+        box.setAttribute('role', 'listbox');
+        box.hidden = true;
+        form.appendChild(box);
+        var timer = null;
+        var active = -1;
+        var items = [];
+
+        function render(list) {
+            items = list;
+            active = list.length ? 0 : -1;
+            if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
+            box.innerHTML = list.map(function (it, i) {
+                return '<a href="' + it.url.replace(/"/g, '&quot;') + '" role="option" data-i="' + i + '" class="' + (i === active ? 'is-active' : '') + '">' +
+                    '<span class="nb-suggest-title"></span>' +
+                    (it.price ? '<span class="nb-suggest-price"></span>' : '') + '</a>';
+            }).join('');
+            list.forEach(function (it, i) {
+                var a = box.children[i];
+                a.querySelector('.nb-suggest-title').textContent = it.title;
+                var p = a.querySelector('.nb-suggest-price');
+                if (p) p.textContent = /ریال/.test(it.price) ? it.price : it.price + ' ریال';
+            });
+            box.hidden = false;
+        }
+        function paint() {
+            Array.prototype.forEach.call(box.children, function (a, i) {
+                a.classList.toggle('is-active', i === active);
+            });
+        }
+        input.addEventListener('input', function () {
+            window.clearTimeout(timer);
+            var q = input.value.trim();
+            if (q.length < 2) { box.hidden = true; return; }
+            timer = window.setTimeout(function () {
+                fetch(data.ajaxUrl + '?action=nb_search_suggest&q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+                    .then(function (r) { return r.json(); })
+                    .then(function (j) { render((j && j.items) || []); })
+                    .catch(function () { box.hidden = true; });
+            }, 250);
+        });
+        input.addEventListener('keydown', function (e) {
+            if (box.hidden) return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, items.length - 1); paint(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); paint(); }
+            else if (e.key === 'Enter' && active >= 0 && items[active]) { e.preventDefault(); window.location.href = items[active].url; }
+            else if (e.key === 'Escape') { box.hidden = true; }
+        });
+        input.addEventListener('blur', function () { window.setTimeout(function () { box.hidden = true; }, 180); });
+    }
+
     /* ------------------------------------------------------------------
      * Boot
      * ---------------------------------------------------------------- */
@@ -1407,6 +1503,8 @@
         initSpecsModal();
         initCardTilt();
         initFilterToggle();
+        initHomeFinder();
+        initSearchSuggest();
         initPWA();
         document.documentElement.setAttribute('data-nb-ready', '1');
     }

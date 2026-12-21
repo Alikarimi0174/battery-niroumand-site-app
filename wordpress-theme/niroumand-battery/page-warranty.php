@@ -24,6 +24,7 @@ if (class_exists('WooCommerce')) {
 $code = isset($_GET['nb_warranty_code']) ? sanitize_text_field(wp_unslash($_GET['nb_warranty_code'])) : '';
 ?>
 <section class="pb-section nb-warranty-section">
+    <?php niroumand_render_breadcrumbs(); ?>
     <header class="nb-page-head">
         <span class="isp-kicker">پشتیبانی و خدمات</span>
         <h1 class="pb-section-title">گارانتی و پشتیبانی</h1>

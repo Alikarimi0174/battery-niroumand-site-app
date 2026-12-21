@@ -19,6 +19,7 @@ $shop_url = class_exists('WooCommerce') ? wc_get_page_permalink('shop') : home_u
 $logo_url = get_template_directory_uri() . '/assets/images/img_brand_logo.png';
 ?>
 <section class="pb-section nb-brands-section">
+    <?php niroumand_render_breadcrumbs(); ?>
     <header class="nb-page-head">
         <span class="isp-kicker">باتری نیرومند</span>
         <h1 class="pb-section-title">برندهای باتری فروشگاه</h1>

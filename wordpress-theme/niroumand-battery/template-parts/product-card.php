@@ -51,6 +51,7 @@ if ($wc_product) {
     $spec_pol    = trim((string) get_post_meta($pid, '_nb_polarity', true));
     $spec_dim    = trim((string) get_post_meta($pid, '_nb_dimensions', true));
     $spec_clim   = trim((string) get_post_meta($pid, '_nb_climate', true));
+    $spec_volt   = trim((string) get_post_meta($pid, '_nb_voltage', true));
     $spec_sku    = (string) $wc_product->get_sku();
     $price_text  = niroumand_price_text((float) $wc_product->get_price()) . ' ریال';
 } elseif ($seed) {
@@ -79,6 +80,7 @@ if ($wc_product) {
     $spec_pol   = '';
     $spec_dim   = '';
     $spec_clim  = '';
+    $spec_volt  = '۱۲ ولت';
     $spec_sku   = (string) $seed['sku'];
     $price_text = niroumand_price_text((float) $seed['sale']) . ' ریال';
 } else {
@@ -133,6 +135,7 @@ if ($show_stock && $in_stock && null !== $stock_qty && $stock_qty > 0) {
          data-polarity="<?php echo esc_attr($spec_pol); ?>"
          data-dimensions="<?php echo esc_attr($spec_dim); ?>"
          data-climate="<?php echo esc_attr($spec_clim); ?>"
+         data-voltage="<?php echo esc_attr($spec_volt); ?>"
          data-sku="<?php echo esc_attr($spec_sku); ?>"
          data-price-text="<?php echo esc_attr($price_text); ?>"
          data-can-buy="<?php echo $can_buy ? '1' : '0'; ?>"

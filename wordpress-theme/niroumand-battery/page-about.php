@@ -10,6 +10,7 @@ get_header();
 $branches = niroumand_get_branches();
 ?>
 <section class="pb-section nb-about-section">
+    <?php niroumand_render_breadcrumbs(); ?>
     <header class="nb-page-head">
         <span class="isp-kicker">درباره باتری نیرومند</span>
         <h1 class="pb-section-title">درباره ما</h1>

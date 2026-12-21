@@ -36,6 +36,7 @@ remove_action('woocommerce_before_shop_loop', 'woocommerce_result_count', 20);
 remove_action('woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 30);
 ?>
 <section class="pb-section pb-shop-section<?php echo $is_search ? ' is-search' : ''; ?>">
+    <?php niroumand_render_breadcrumbs(); ?>
     <div class="pb-section-header">
         <div>
             <h1 class="pb-section-title" style="font-size:1.6rem;">

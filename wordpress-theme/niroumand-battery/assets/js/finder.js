@@ -75,7 +75,7 @@
                 '</ul>' +
                 '<div class="nb-finder-product">' +
                 '<a class="nb-finder-product-name" href="' + esc(product.url) + '">' + esc(product.name) + '</a>' +
-                (product.price_text ? '<span class="nb-finder-product-price">' + esc(product.price_text) + ' ریال</span>' : '') +
+                (product.price_text ? '<span class="nb-finder-product-price">' + esc(/ریال/.test(product.price_text) ? product.price_text : product.price_text + ' ریال') + '</span>' : '') +
                 '</div>';
             shopLink.href = product.url;
         } else {
@@ -126,4 +126,33 @@
             province.focus();
         });
     }
+
+    /* Preselect from homepage band (?car=PROFILE_ID) + saved delivery place */
+    (function preselect() {
+        try {
+            var saved = window.sessionStorage.getItem('nb_delivery');
+            if (saved) {
+                var loc = JSON.parse(saved);
+                if (loc.province) {
+                    province.value = loc.province;
+                    province.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                if (loc.city) {
+                    city.value = loc.city;
+                    city.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+            var carId = new URLSearchParams(window.location.search).get('car');
+            if (!carId) return;
+            var car = null;
+            cars.forEach(function (c) { if (c.id === carId) car = c; });
+            if (!car) return;
+            brandSel.disabled = false;
+            brandSel.value = car.brand;
+            brandSel.dispatchEvent(new Event('change', { bubbles: true }));
+            modelSel.value = car.id;
+            modelSel.dispatchEvent(new Event('change', { bubbles: true }));
+            setMsg('خودرو از صفحه اصلی انتخاب شده است؛ محل تحویل و سال ساخت را در صورت نیاز کامل کنید.');
+        } catch (e) {}
+    })();
 })();

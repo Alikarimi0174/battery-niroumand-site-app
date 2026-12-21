@@ -60,6 +60,7 @@ foreach ($faq_groups as $group) {
 }
 ?>
 <section class="pb-section nb-faq-section">
+    <?php niroumand_render_breadcrumbs(); ?>
     <header class="nb-page-head">
         <span class="isp-kicker">پشتیبانی و خدمات</span>
         <h1 class="pb-section-title">سوالات متداول</h1>

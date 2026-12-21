@@ -17,6 +17,7 @@ remove_action('woocommerce_after_main_content', 'woocommerce_output_content_wrap
 ?>
 
 <section class="pb-section single-product-section">
+    <?php niroumand_render_breadcrumbs(); ?>
     <div class="pb-card woocommerce single-product-wrap">
         <?php do_action('woocommerce_before_main_content'); ?>
 

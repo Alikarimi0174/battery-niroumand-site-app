@@ -4,7 +4,7 @@ Theme URI: https://www.niroumand.ir
 Author: شرکت باتری نیرومند
 Author URI: https://www.niroumand.ir
 Description: قالب اختصاصی راست‌به‌چپ (RTL) وردپرس و ووکامرس برای شرکت باتری نیرومند — هویت بصری سبز فسفری و سفید با الهام از iShop؛ اسلایدر Hero، کارت محصول لوکس، پیشنهاد شگفت‌انگیز با تایمر واقعی، بنرهای تبلیغاتی، کاروسل محصولات، محاسبه‌گر آمپر باتری، مشاوره سریع، داشبورد مدیریت و PWA.
-Version: 2.3.0
+Version: 2.4.0
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -5971,3 +5971,41 @@ body.nb-modal-open { overflow: hidden; }
   .nb-finder-result.is-morph-in { animation: none; }
 }
 
+/* ==========================================================================
+   19. v2.4.0 — Home finder band, vehicle groups, breadcrumbs, search suggest
+   ========================================================================== */
+.nb-breadcrumbs { margin: 0 0 14px; font-size: 0.85rem; color: var(--pb-muted); }
+.nb-breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.nb-breadcrumbs a { color: var(--pb-accent-text); font-weight: 700; }
+.nb-bc-sep { margin: 0 2px; opacity: 0.6; }
+
+.nb-home-finder-card { display: grid; gap: 18px; }
+.nb-home-finder-text h2 { margin: 4px 0 8px; font-size: 1.35rem; }
+.nb-home-finder-text p { margin: 0; color: var(--pb-muted); max-width: 640px; }
+.nb-home-finder-form { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.nb-home-finder-form label { display: block; font-family: var(--pb-head-font); font-weight: 800; font-size: 0.85rem; margin-bottom: 6px; }
+.nb-home-finder-form select, .nb-home-finder-form input {
+  width: 100%; padding: 10px 11px; border: 1px solid var(--pb-border); border-radius: 12px;
+  background: var(--pb-surface); color: var(--pb-ink); font-family: inherit;
+}
+.nb-home-finder-hint { grid-column: 1 / -1; margin: 0; color: var(--pb-accent-text); font-size: 0.85rem; min-height: 1.2em; }
+@media (max-width: 1024px) { .nb-home-finder-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .nb-home-finder-form { grid-template-columns: minmax(0, 1fr); } }
+
+.nb-vehicle-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 900px) { .nb-vehicle-groups { grid-template-columns: minmax(0, 1fr); } }
+.nb-vehicle-group h3 { margin-top: 0; }
+.nb-vehicle-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nb-vehicle-group ul a { color: var(--pb-accent-text); font-weight: 700; }
+.nb-brand-band p { color: var(--pb-muted); }
+
+/* Header search autocomplete */
+.isp-search { position: relative; }
+.nb-suggest {
+  position: absolute; top: calc(100% + 8px); inset-inline: 0; z-index: 120;
+  background: var(--pb-surface); border: 1px solid var(--pb-border); border-radius: 16px;
+  box-shadow: 0 24px 48px -20px rgb(10 9 18 / 0.35); overflow: hidden; padding: 6px;
+}
+.nb-suggest a { display: flex; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--pb-ink); text-decoration: none; font-size: 0.88rem; }
+.nb-suggest a.is-active, .nb-suggest a:hover { background: rgba(57, 255, 20, 0.16); }
+.nb-suggest-price { color: var(--pb-accent-text); font-weight: 700; white-space: nowrap; }

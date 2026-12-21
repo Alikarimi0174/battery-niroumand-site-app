@@ -11,6 +11,7 @@ $branches = niroumand_get_branches();
 $result = isset($_GET['contact_result']) ? sanitize_text_field(wp_unslash($_GET['contact_result'])) : '';
 ?>
 <section class="pb-section nb-contact-section">
+    <?php niroumand_render_breadcrumbs(); ?>
     <header class="nb-page-head">
         <span class="isp-kicker">تماس با ما</span>
         <h1 class="pb-section-title">تماس با پشتیبانی باتری نیرومند</h1>
