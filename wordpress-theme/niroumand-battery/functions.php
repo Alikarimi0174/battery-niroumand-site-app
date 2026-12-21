@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NIROUMAND_THEME_VERSION', '1.0.0');
+define('NIROUMAND_THEME_VERSION', '2.1.0');
 
 /**
  * Convert Latin digits to Persian digits.
@@ -18,6 +18,155 @@ function niroumand_fa_digits($str) {
     $en = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
     $fa = array('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹');
     return str_replace($en, $fa, (string) $str);
+}
+
+/**
+ * Convert Persian/Arabic-Indic digits to Latin digits (for matching/search).
+ */
+function niroumand_en_digits($str) {
+    $fa = array('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹', '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩');
+    $en = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+    return str_replace($fa, $en, (string) $str);
+}
+
+/**
+ * Format a Rial amount as clean Persian text with thousand separators.
+ */
+function niroumand_price_text($amount) {
+    return niroumand_fa_digits(number_format((float) $amount)) . ' ریال';
+}
+
+/**
+ * Build clean price HTML (no screen-reader duplicate text).
+ */
+function niroumand_format_price_html($regular_price, $sale_price = 0) {
+    $regular = (float) $regular_price;
+    $sale    = (float) $sale_price;
+    if ($regular <= 0 && $sale <= 0) {
+        return '<span class="pb-price-current">قیمت نامشخص</span>';
+    }
+    if ($sale > 0 && $sale < $regular) {
+        return '<del>' . esc_html(niroumand_price_text($regular)) . '</del>'
+            . '<span class="pb-price-current">' . esc_html(niroumand_price_text($sale)) . '</span>';
+    }
+    return '<span class="pb-price-current">' . esc_html(niroumand_price_text($regular > 0 ? $regular : $sale)) . '</span>';
+}
+
+/**
+ * Clean price HTML for any WooCommerce product instance.
+ */
+function niroumand_get_product_price_html($product) {
+    if (!$product || !is_object($product)) {
+        return '';
+    }
+    if (method_exists($product, 'is_type') && ($product->is_type('variable') || $product->is_type('grouped'))) {
+        $min = (float) $product->get_variation_price('min', true);
+        $max = (float) $product->get_variation_price('max', true);
+        if ($min > 0 && $max > $min) {
+            return '<span class="pb-price-current">' . esc_html(niroumand_price_text($min) . ' تا ' . niroumand_price_text($max)) . '</span>';
+        }
+        if ($min > 0) {
+            return niroumand_format_price_html($min, 0);
+        }
+        $current = (float) $product->get_price();
+        return $current > 0 ? niroumand_format_price_html($current, 0) : '<span class="pb-price-current">قیمت نامشخص</span>';
+    }
+    $regular = (float) $product->get_regular_price();
+    $sale    = (float) $product->get_sale_price();
+    $current = (float) $product->get_price();
+    if ($sale > 0 && $sale < $regular) {
+        return niroumand_format_price_html($regular, $sale);
+    }
+    if ($current > 0) {
+        return niroumand_format_price_html($current, 0);
+    }
+    if ($regular > 0) {
+        return niroumand_format_price_html($regular, 0);
+    }
+    return '<span class="pb-price-current">قیمت نامشخص</span>';
+}
+
+/**
+ * Convert a Gregorian date to Jalali (Shamsi): [year, month, day].
+ */
+function niroumand_gregorian_to_jalali($gy, $gm, $gd) {
+    $gy   = (int) $gy;
+    $gm   = (int) $gm;
+    $gd   = (int) $gd;
+    $g_d_m = array(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334);
+    $gy2  = ($gm > 2) ? ($gy + 1) : $gy;
+    $days = 355666 + (365 * $gy) + intdiv($gy2 + 3, 4) - intdiv($gy2 + 99, 100) + intdiv($gy2 + 399, 400) + $gd + $g_d_m[$gm - 1];
+    $jy   = -1595 + (33 * intdiv($days, 12053));
+    $days %= 12053;
+    $jy  += 4 * intdiv($days, 1461);
+    $days %= 1461;
+    if ($days > 365) {
+        $jy  += intdiv($days - 1, 365);
+        $days = ($days - 1) % 365;
+    }
+    if ($days < 186) {
+        $jm = 1 + intdiv($days, 31);
+        $jd = 1 + ($days % 31);
+    } else {
+        $jm = 7 + intdiv($days - 186, 30);
+        $jd = 1 + (($days - 186) % 30);
+    }
+    return array($jy, $jm, $jd);
+}
+
+/**
+ * Current Jalali (Shamsi) year for footer copyright.
+ */
+function niroumand_jalali_year($time = null) {
+    $time = $time ? (int) $time : time();
+    list($jy) = niroumand_gregorian_to_jalali((int) date('Y', $time), (int) date('n', $time), (int) date('j', $time));
+    return $jy;
+}
+
+/**
+ * Format a date/time as a Persian Jalali date (e.g. ۲۹ آذر ۱۴۰۵).
+ */
+function niroumand_jalali_date($datetime = null) {
+    if (is_object($datetime) && method_exists($datetime, 'getTimestamp')) {
+        $ts = (int) $datetime->getTimestamp();
+    } elseif (is_numeric($datetime)) {
+        $ts = (int) $datetime;
+    } else {
+        $ts = $datetime ? strtotime((string) $datetime) : time();
+    }
+    if (!$ts) {
+        $ts = time();
+    }
+    $gy = (int) wp_date('Y', $ts);
+    $gm = (int) wp_date('n', $ts);
+    $gd = (int) wp_date('j', $ts);
+    list($jy, $jm, $jd) = niroumand_gregorian_to_jalali($gy, $gm, $gd);
+    $months = array('فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند');
+    $month  = isset($months[$jm - 1]) ? $months[$jm - 1] : '';
+    return niroumand_fa_digits($jd) . ' ' . $month . ' ' . niroumand_fa_digits($jy);
+}
+
+/**
+ * Homepage content data, product image resolver, Customizer settings and PWA endpoints.
+ */
+require_once get_template_directory() . '/inc/home-data.php';
+require_once get_template_directory() . '/inc/pwa.php';
+require_once get_template_directory() . '/inc/account.php';
+require_once get_template_directory() . '/inc/checkout.php';
+require_once get_template_directory() . '/inc/sms.php';
+
+/**
+ * HPOS-aware WooCommerce orders admin URL.
+ */
+function niroumand_get_orders_admin_url() {
+    if (class_exists('\Automattic\WooCommerce\Utilities\OrderUtil')
+        && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+        return admin_url('admin.php?page=wc-orders');
+    }
+    if (function_exists('wc_get_page_id') && get_option('woocommerce_custom_orders_table_enabled') === 'yes') {
+        return admin_url('admin.php?page=wc-orders');
+    }
+    return admin_url('edit.php?post_type=shop_order');
 }
 
 /**
@@ -163,16 +312,27 @@ function niroumand_get_live_products_by_ah() {
         if ($pid) {
             $product = wc_get_product($pid);
             if ($product) {
+                $regular = (float) $product->get_regular_price();
+                $sale    = (float) $product->get_sale_price();
+                $current = (float) $product->get_price();
+                $on_sale = ($sale > 0 && $sale < $regular);
+                $in_stock = $product->is_in_stock();
+                $purchasable = $in_stock && $product->is_purchasable();
                 $map[$item['ah']] = array(
-                    'id'         => $product->get_id(),
-                    'name'       => $product->get_name(),
-                    'price_html' => wp_strip_all_tags($product->get_price_html()),
-                    'price_num'  => (float) $product->get_price(),
-                    'url'        => get_permalink($product->get_id()),
-                    'add_url'    => esc_url_raw($product->add_to_cart_url()),
-                    'warranty'   => (int) get_post_meta($product->get_id(), '_nb_warranty_months', true) ?: $item['warranty'],
-                    'cca'        => (int) get_post_meta($product->get_id(), '_nb_cca', true) ?: $item['cca'],
-                    'stock'      => $product->is_in_stock() ? 'موجود' : 'ناموجود',
+                    'id'                 => $product->get_id(),
+                    'name'               => $product->get_name(),
+                    'price_text'         => $on_sale ? niroumand_price_text($sale) : niroumand_price_text($current > 0 ? $current : $regular),
+                    'regular_price_text' => ($on_sale && $regular > 0) ? niroumand_price_text($regular) : '',
+                    'price_html'         => $on_sale ? niroumand_price_text($sale) : niroumand_price_text($current > 0 ? $current : $regular),
+                    'price_num'          => $on_sale ? $sale : $current,
+                    'on_sale'            => $on_sale,
+                    'url'                => get_permalink($product->get_id()),
+                    'add_url'            => $purchasable ? esc_url_raw($product->add_to_cart_url()) : '',
+                    'purchasable'        => $purchasable,
+                    'in_stock'           => $in_stock,
+                    'warranty'           => (int) get_post_meta($product->get_id(), '_nb_warranty_months', true) ?: $item['warranty'],
+                    'cca'                => (int) get_post_meta($product->get_id(), '_nb_cca', true) ?: $item['cca'],
+                    'stock'              => $in_stock ? 'موجود' : 'ناموجود',
                 );
             }
         }
@@ -197,6 +357,101 @@ function niroumand_theme_setup() {
     ));
 }
 add_action('after_setup_theme', 'niroumand_theme_setup');
+
+/**
+ * Declare WooCommerce HPOS (Custom Order Tables) compatibility.
+ */
+add_action('before_woocommerce_init', function () {
+    if (class_exists('\Automattic\WooCommerce\Utilities\FeaturesUtil')) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
+    }
+});
+
+/**
+ * Consistent Persian Rial prices across WooCommerce (cart, checkout, orders, etc.).
+ */
+add_filter('woocommerce_currency_symbol', function ($symbol, $currency) {
+    if ($currency === 'IRR') {
+        return 'ریال';
+    }
+    return $symbol;
+}, 10, 2);
+
+add_filter('woocommerce_price_format', function ($format, $currency_pos) {
+    if (function_exists('get_woocommerce_currency') && get_woocommerce_currency() === 'IRR') {
+        if ($currency_pos === 'left') {
+            return '%1$s %2$s';
+        }
+        if ($currency_pos === 'right') {
+            return '%2$s %1$s';
+        }
+    }
+    return $format;
+}, 10, 2);
+
+add_filter('wc_price', function ($formatted_price) {
+    return niroumand_fa_digits($formatted_price);
+}, 10, 1);
+
+/**
+ * Persian digits for stock quantities and product tab counts (e.g. "۱۴ عدد در انبار").
+ */
+add_filter('woocommerce_format_stock_quantity', function ($quantity) {
+    return niroumand_fa_digits($quantity);
+}, 10, 1);
+
+add_filter('woocommerce_product_tabs', function ($tabs) {
+    if (is_array($tabs)) {
+        foreach ($tabs as $key => $tab) {
+            if (isset($tab['title'])) {
+                $tabs[$key]['title'] = niroumand_fa_digits($tab['title']);
+            }
+        }
+    }
+    return $tabs;
+}, 20);
+
+/**
+ * Clean Persian province names for Iran in checkout / address forms.
+ */
+add_filter('woocommerce_states', function ($states) {
+    if (isset($states['IR']) && is_array($states['IR'])) {
+        $ir = array(
+            'KHZ' => 'خوزستان', 'THR' => 'تهران', 'ILM' => 'ایلام', 'BHR' => 'بوشهر', 'ADL' => 'اردبیل',
+            'ESF' => 'اصفهان', 'YZD' => 'یزد', 'KRH' => 'کرمانشاه', 'KRN' => 'کرمان', 'HDN' => 'همدان',
+            'GZN' => 'قزوین', 'ZJN' => 'زنجان', 'LRS' => 'لرستان', 'ABZ' => 'البرز', 'EAZ' => 'آذربایجان شرقی',
+            'WAZ' => 'آذربایجان غربی', 'CHB' => 'چهارمحال و بختیاری', 'SKH' => 'خراسان جنوبی', 'RKH' => 'خراسان رضوی',
+            'NKH' => 'خراسان شمالی', 'SMN' => 'سمنان', 'FRS' => 'فارس', 'QHM' => 'قم', 'KRD' => 'کردستان',
+            'KBD' => 'کهگیلویه و بویراحمد', 'GLS' => 'گلستان', 'GIL' => 'گیلان', 'MZN' => 'مازندران', 'MKZ' => 'مرکزی',
+            'HRZ' => 'هرمزگان', 'SBN' => 'سیستان و بلوچستان',
+        );
+        foreach ($ir as $code => $label) {
+            if (isset($states['IR'][$code])) {
+                $states['IR'][$code] = $label;
+            }
+        }
+    }
+    return $states;
+}, 20);
+
+/**
+ * Replace WooCommerce default white placeholder with a theme-styled SVG placeholder.
+ */
+add_filter('woocommerce_placeholder_img_src', function () {
+    return get_template_directory_uri() . '/assets/images/product-placeholder.svg';
+});
+
+/**
+ * Use the theme product grid wrapper for all WooCommerce product loops (related products, shortcodes, etc.).
+ * The theme's content-product.php outputs <article class="pb-product-card"> directly.
+ */
+add_filter('woocommerce_product_loop_start', function () {
+    return '<div class="pb-woo-grid">';
+}, 20);
+
+add_filter('woocommerce_product_loop_end', function () {
+    return '</div>';
+}, 20);
 
 /**
  * Enqueue Styles & Scripts
@@ -225,6 +480,29 @@ function niroumand_enqueue_assets() {
         true
     );
 
+    if (class_exists('WooCommerce')) {
+        wp_enqueue_script('wc-add-to-cart');
+        wp_enqueue_script('wc-cart-fragments');
+    }
+
+    $is_order_received = function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('order-received');
+    $theme_cart_count  = (class_exists('WooCommerce') && WC()->cart) ? WC()->cart->get_cart_contents_count() : 0;
+
+    wp_localize_script('niroumand-theme', 'niroumandTheme', array(
+        'homeUrl'          => esc_url_raw(home_url('/')),
+        'shopUrl'          => class_exists('WooCommerce') ? esc_url_raw(wc_get_page_permalink('shop')) : esc_url_raw(home_url('/')),
+        'cartUrl'          => class_exists('WooCommerce') ? esc_url_raw(wc_get_cart_url()) : esc_url_raw(home_url('/')),
+        'dashboardUrl'     => esc_url_raw(niroumand_dashboard_url()),
+        'ajaxUrl'          => esc_url_raw(admin_url('admin-ajax.php')),
+        'otpNonce'         => wp_create_nonce('niroumand_otp'),
+        'isFront'          => is_front_page(),
+        'isOrderReceived'  => $is_order_received,
+        'isLoggedIn'       => is_user_logged_in(),
+        'dashCount'        => niroumand_get_dashboard_order_count(),
+        'cartCount'        => $theme_cart_count,
+        'themeVer'         => NIROUMAND_THEME_VERSION,
+    ));
+
     $shop_url    = class_exists('WooCommerce') ? wc_get_page_permalink('shop') : home_url('/');
     $cart_url    = class_exists('WooCommerce') ? wc_get_cart_url() : home_url('/');
     $advisor_pg  = get_page_by_path('quick-advisor');
@@ -252,10 +530,58 @@ function niroumand_cart_count_fragment($fragments) {
     ?>
     <span class="pb-cart-badge" id="pb-cart-count"><?php echo esc_html(niroumand_fa_digits($count)); ?></span>
     <?php
-    $fragments['#pb-cart-count'] = ob_get_clean();
+    $fragments['#pb-cart-count']   = ob_get_clean();
+    $fragments['.pb-dash-badge']   = niroumand_get_dash_badge_html();
     return $fragments;
 }
 add_filter('woocommerce_add_to_cart_fragments', 'niroumand_cart_count_fragment');
+
+/**
+ * Dashboard page ID helper + primary-nav dashboard item filters (badge & mobile order).
+ */
+function niroumand_dashboard_page_id() {
+    static $id = null;
+    if (null === $id) {
+        $page = get_page_by_path('dashboard');
+        $id   = $page ? (int) $page->ID : 0;
+    }
+    return $id;
+}
+
+function niroumand_is_dashboard_menu_item($item) {
+    if (!is_object($item)) {
+        return false;
+    }
+    $dash_id = niroumand_dashboard_page_id();
+    if ($dash_id && isset($item->object, $item->object_id) && 'page' === $item->object && (int) $item->object_id === $dash_id) {
+        return true;
+    }
+    if (!empty($item->url) && untrailingslashit($item->url) === untrailingslashit(niroumand_dashboard_url())) {
+        return true;
+    }
+    return false;
+}
+
+add_filter('nav_menu_css_class', function ($classes, $item, $args, $depth) {
+    if (isset($args->theme_location) && 'primary' === $args->theme_location && niroumand_is_dashboard_menu_item($item)) {
+        $classes[] = 'nb-dash-item';
+    }
+    return $classes;
+}, 10, 4);
+
+add_filter('nav_menu_link_attributes', function ($atts, $item, $args, $depth) {
+    if (isset($args->theme_location) && 'primary' === $args->theme_location && niroumand_is_dashboard_menu_item($item)) {
+        $atts['class'] = trim((isset($atts['class']) ? $atts['class'] : '') . ' nb-dash-link');
+    }
+    return $atts;
+}, 10, 4);
+
+add_filter('nav_menu_item_title', function ($title, $item, $args, $depth) {
+    if (isset($args->theme_location) && 'primary' === $args->theme_location && niroumand_is_dashboard_menu_item($item)) {
+        return $title . niroumand_get_dash_badge_html('pb-dash-badge--nav');
+    }
+    return $title;
+}, 10, 4);
 
 /**
  * Shortcodes: [niroumand_calculator], [niroumand_advisor], [niroumand_dashboard]
@@ -336,7 +662,7 @@ function niroumand_render_admin_page() {
             </ul>
             <p style="margin-top: 12px;">
                 <a class="button" href="<?php echo esc_url(admin_url('edit.php?post_type=product')); ?>">مدیریت محصولات ووکامرس</a>
-                <a class="button" href="<?php echo esc_url(admin_url('edit.php?post_type=shop_order')); ?>">مدیریت سفارش‌ها</a>
+                <a class="button" href="<?php echo esc_url(niroumand_get_orders_admin_url()); ?>">مدیریت سفارش‌ها</a>
                 <a class="button" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener">مشاهده سایت</a>
             </p>
         </div>
@@ -356,13 +682,15 @@ function niroumand_run_one_click_seed() {
             'post_status'  => 'publish',
             'post_type'    => 'page',
             'post_content' => '[niroumand_advisor]',
-            'page_template'=> 'page-quick-advisor.php',
         ));
         if (!is_wp_error($advisor_id)) {
             $pages_created++;
         }
     } else {
         $advisor_id = $advisor->ID;
+    }
+    if (!empty($advisor_id) && !is_wp_error($advisor_id)) {
+        update_post_meta($advisor_id, '_wp_page_template', 'page-quick-advisor.php');
     }
 
     // 2. Ensure Dashboard page
@@ -374,7 +702,6 @@ function niroumand_run_one_click_seed() {
             'post_status'  => 'publish',
             'post_type'    => 'page',
             'post_content' => '[niroumand_dashboard]',
-            'page_template'=> 'page-dashboard.php',
         ));
         if (!is_wp_error($dashboard_id)) {
             $pages_created++;
@@ -382,10 +709,56 @@ function niroumand_run_one_click_seed() {
     } else {
         $dashboard_id = $dashboard->ID;
     }
+    if (!empty($dashboard_id) && !is_wp_error($dashboard_id)) {
+        update_post_meta($dashboard_id, '_wp_page_template', 'page-dashboard.php');
+    }
 
-    // 3. Seed WooCommerce Categories & L3 Products
+    // 3. Seed WooCommerce settings, Categories & L3 Products
     $products_created = 0;
     if (class_exists('WooCommerce')) {
+        // Store currency & disable "Coming Soon" mode so the shop is publicly visible.
+        update_option('woocommerce_coming_soon', 'no');
+        update_option('woocommerce_store_pages_only', 'no');
+        update_option('woocommerce_currency', 'IRR');
+        update_option('woocommerce_price_num_decimals', '0');
+        update_option('woocommerce_currency_pos', 'right');
+        update_option('woocommerce_price_thousand_sep', ',');
+        update_option('woocommerce_price_decimal_sep', '.');
+        update_option('woocommerce_default_country', 'IR');
+        // Iranian store: only allow billing/shipping to Iran so checkout country/state lists stay clean and localized.
+        update_option('woocommerce_allowed_countries', 'specific');
+        update_option('woocommerce_specific_allowed_countries', array('IR'));
+
+        // Checkout preferences (v2.1.0): classic checkout, optional email handled in inc/checkout.php, phone required,
+        // no WooCommerce account / WP login links for customers, working Iran shipping method.
+        niroumand_convert_checkout_to_classic();
+        update_option('woocommerce_enable_checkout_login_reminder', 'no');
+        update_option('woocommerce_enable_signup_and_login_from_checkout', 'no');
+        update_option('woocommerce_enable_myaccount_registration', 'no');
+        update_option('woocommerce_enable_guest_checkout', 'yes');
+        update_option('woocommerce_checkout_phone_field', 'required');
+        niroumand_ensure_iran_shipping_zone();
+
+        // Localize default English WooCommerce page titles if they were created before the fa_IR language pack.
+        $wc_pages = array(
+            'shop'      => array('Shop', 'فروشگاه'),
+            'cart'      => array('Cart', 'سبد خرید'),
+            'checkout'  => array('Checkout', 'تسویه‌حساب'),
+            'myaccount' => array('My account', 'حساب کاربری من'),
+        );
+        foreach ($wc_pages as $page_key => $titles) {
+            $page_id = wc_get_page_id($page_key);
+            if ($page_id > 0) {
+                $page_post = get_post($page_id);
+                if ($page_post && strtolower(trim($page_post->post_title)) === strtolower($titles[0])) {
+                    wp_update_post(array(
+                        'ID'         => $page_id,
+                        'post_title' => $titles[1],
+                    ));
+                }
+            }
+        }
+
         $parent_term = term_exists('l3-series', 'product_cat');
         if (!$parent_term) {
             $parent_term = wp_insert_term('سری L3', 'product_cat', array('slug' => 'l3-series'));
@@ -415,6 +788,7 @@ function niroumand_run_one_click_seed() {
                 $product->set_stock_quantity($item['stock']);
                 $product->set_stock_status($item['stock'] > 0 ? 'instock' : 'outofstock');
                 $product->set_status('publish');
+                $product->set_menu_order((int) $item['ah']);
                 $cat_ids = array_filter(array($parent_id, $cat_id));
                 if (!empty($cat_ids)) {
                     $product->set_category_ids($cat_ids);
@@ -426,6 +800,24 @@ function niroumand_run_one_click_seed() {
                     update_post_meta($pid, '_nb_warranty_months', $item['warranty']);
                     update_post_meta($pid, '_nb_discount_percent', $item['discount']);
                     $products_created++;
+                }
+            } else {
+                // Keep canonical capacity ordering and ensure theme meta exists on previously seeded products.
+                wp_update_post(array(
+                    'ID'         => $existing_id,
+                    'menu_order' => (int) $item['ah'],
+                ));
+                if ('' === get_post_meta($existing_id, '_nb_capacity_ah', true)) {
+                    update_post_meta($existing_id, '_nb_capacity_ah', $item['ah']);
+                }
+                if ('' === get_post_meta($existing_id, '_nb_cca', true)) {
+                    update_post_meta($existing_id, '_nb_cca', $item['cca']);
+                }
+                if ('' === get_post_meta($existing_id, '_nb_warranty_months', true)) {
+                    update_post_meta($existing_id, '_nb_warranty_months', $item['warranty']);
+                }
+                if ('' === get_post_meta($existing_id, '_nb_discount_percent', true)) {
+                    update_post_meta($existing_id, '_nb_discount_percent', $item['discount']);
                 }
             }
         }
@@ -446,17 +838,25 @@ function niroumand_run_one_click_seed() {
             if (!empty($dashboard_id) && !is_wp_error($dashboard_id)) {
                 wp_update_nav_menu_item($menu_id, 0, array('menu-item-title' => 'داشبورد', 'menu-item-object-id' => $dashboard_id, 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish'));
             }
-            $locations = get_theme_mod('nav_menu_locations');
-            if (!is_array($locations)) {
-                $locations = array();
-            }
-            $locations['primary'] = $menu_id;
+        }
+    } else {
+        $menu_id = (int) $menu_obj->term_id;
+    }
+
+    // 5. Always make sure the theme's primary menu location is connected.
+    if (!empty($menu_id) && !is_wp_error($menu_id)) {
+        $locations = get_theme_mod('nav_menu_locations');
+        if (!is_array($locations)) {
+            $locations = array();
+        }
+        if (empty($locations['primary']) || (int) $locations['primary'] !== (int) $menu_id) {
+            $locations['primary'] = (int) $menu_id;
             set_theme_mod('nav_menu_locations', $locations);
         }
     }
 
     return sprintf(
-        'راه‌اندازی انجام شد: %s برگه و %s محصول جدید سری L3 شرکت باتری نیرومند ایجاد و منوی اصلی متصل شد.',
+        'راه‌اندازی انجام شد: %s برگه و %s محصول جدید سری L3 شرکت باتری نیرومند ایجاد شد؛ تنظیمات ووکامرس (واحد پول ریال و غیرفعال‌سازی حالت «به‌زودی») اعمال و منوی اصلی متصل شد.',
         niroumand_fa_digits($pages_created),
         niroumand_fa_digits($products_created)
     );

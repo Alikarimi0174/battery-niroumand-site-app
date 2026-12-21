@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="باتری 55 آمپر سری L3 باتری نیرومند">
+  <defs>
+    <linearGradient id="body55" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2d3139"/>
+      <stop offset="0.12" stop-color="#1b1e24"/>
+      <stop offset="0.55" stop-color="#0e1014"/>
+      <stop offset="1" stop-color="#06070a"/>
+    </linearGradient>
+    <linearGradient id="lid55" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3f49"/>
+      <stop offset="0.42" stop-color="#1e2128"/>
+      <stop offset="1" stop-color="#101216"/>
+    </linearGradient>
+    <linearGradient id="gloss55" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="label55" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eceef2"/>
+    </linearGradient>
+    <linearGradient id="silver55" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6f7f9"/>
+      <stop offset="0.32" stop-color="#c2c7cf"/>
+      <stop offset="0.62" stop-color="#6f7681"/>
+      <stop offset="0.84" stop-color="#dfe3e8"/>
+      <stop offset="1" stop-color="#8d939d"/>
+    </linearGradient>
+    <linearGradient id="bolt55" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5b52"/>
+      <stop offset="1" stop-color="#b8000d"/>
+    </linearGradient>
+    <radialGradient id="shadow55" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0b0d12" stop-opacity="0.42"/>
+      <stop offset="0.62" stop-color="#0b0d12" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#0b0d12" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="labelClip55">
+      <rect x="150" y="262" width="300" height="200" rx="16"/>
+    </clipPath>
+    <filter id="blur55" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx="300" cy="530" rx="232" ry="30" fill="url(#shadow55)"/>
+  <ellipse cx="300" cy="520" rx="176" ry="14" fill="#06070a" opacity="0.28" filter="url(#blur55)"/>
+
+  <!-- folding carry handle -->
+  <path d="M236 168 L236 118 Q236 96 258 96 L342 96 Q364 96 364 118 L364 168" fill="none" stroke="#101216" stroke-width="24" stroke-linecap="round"/>
+  <path d="M240 160 L240 120 Q240 102 260 102 L340 102" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- battery body -->
+  <rect x="118" y="196" width="364" height="310" rx="24" fill="url(#body55)"/>
+  <rect x="126" y="214" width="18" height="268" rx="9" fill="url(#gloss55)"/>
+  <rect x="466" y="220" width="5" height="258" rx="2.5" fill="#59606d" opacity="0.45"/>
+  <rect x="152" y="222" width="296" height="1.5" fill="#ffffff" opacity="0.10"/>
+
+  <!-- base lip -->
+  <rect x="108" y="476" width="384" height="32" rx="14" fill="#0a0b0e"/>
+  <rect x="120" y="479" width="360" height="5" rx="2.5" fill="#ffffff" opacity="0.10"/>
+  <rect x="108" y="500" width="384" height="8" rx="4" fill="#000000" opacity="0.45"/>
+
+  <!-- top lid -->
+  <rect x="106" y="142" width="388" height="96" rx="26" fill="url(#lid55)"/>
+  <rect x="124" y="150" width="352" height="7" rx="3.5" fill="#ffffff" opacity="0.16"/>
+  <rect x="112" y="226" width="376" height="7" rx="3.5" fill="#000000" opacity="0.42"/>
+  <rect x="120" y="172" width="10" height="42" rx="5" fill="#ffffff" opacity="0.10"/>
+
+  <!-- cell caps -->
+  <rect x="236" y="166" width="128" height="22" rx="11" fill="#0c0e12"/>
+  <rect x="246" y="170" width="25" height="14" rx="5" fill="#2b2f37"/><rect x="249" y="172" width="19" height="3" rx="1.5" fill="#ffffff" opacity="0.16"/><rect x="277" y="170" width="25" height="14" rx="5" fill="#2b2f37"/><rect x="280" y="172" width="19" height="3" rx="1.5" fill="#ffffff" opacity="0.16"/><rect x="308" y="170" width="25" height="14" rx="5" fill="#2b2f37"/><rect x="311" y="172" width="19" height="3" rx="1.5" fill="#ffffff" opacity="0.16"/><rect x="339" y="170" width="25" height="14" rx="5" fill="#2b2f37"/><rect x="342" y="172" width="19" height="3" rx="1.5" fill="#ffffff" opacity="0.16"/>
+
+  <!-- terminals: negative (left, blue) -->
+  <rect x="138" y="132" width="68" height="34" rx="9" fill="#0b0d10"/>
+  <rect x="142" y="136" width="60" height="15" rx="6" fill="#1e56c9"/>
+  <rect x="155" y="112" width="34" height="36" rx="8" fill="url(#silver55)"/>
+  <ellipse cx="172" cy="114" rx="17" ry="6.5" fill="#eceef1"/>
+  <ellipse cx="172" cy="114" rx="9" ry="3.2" fill="#a9afb9"/>
+  <!-- terminals: positive (right, red) -->
+  <rect x="394" y="132" width="68" height="34" rx="9" fill="#0b0d10"/>
+  <rect x="398" y="136" width="60" height="15" rx="6" fill="#cf010f"/>
+  <rect x="411" y="112" width="34" height="36" rx="8" fill="url(#silver55)"/>
+  <ellipse cx="428" cy="114" rx="17" ry="6.5" fill="#eceef1"/>
+  <ellipse cx="428" cy="114" rx="9" ry="3.2" fill="#a9afb9"/>
+
+  <!-- front label -->
+  <rect x="150" y="262" width="300" height="200" rx="16" fill="url(#label55)" stroke="#cfd3da" stroke-width="2"/>
+  <g clip-path="url(#labelClip55)">
+    <!-- brand bar -->
+    <rect x="150" y="262" width="300" height="52" fill="#cf010f"/>
+    <rect x="150" y="262" width="300" height="10" fill="#ffffff" opacity="0.10"/>
+    <!-- bolt mark -->
+    <g transform="translate(166 270) scale(0.62)">
+      <path d="M22 0 L2 30 L17 30 L11 54 L36 21 L21 21 Z" fill="#ffffff"/>
+    </g>
+    <text x="424" y="300" text-anchor="end" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="700" fill="#ffffff" direction="rtl">نیرومند</text>
+    <text x="232" y="296" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" letter-spacing="2.4" fill="#ffffff" opacity="0.86">L3 SERIES</text>
+
+    <!-- brand line -->
+    <text x="428" y="340" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="2.2" fill="#767c86">NIROUMAND BATTERY</text>
+    <rect x="166" y="331" width="52" height="3" rx="1.5" fill="#cf010f"/>
+
+    <!-- capacity -->
+    <text x="170" y="412" text-anchor="start" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="78" font-weight="900" fill="#101218" letter-spacing="-2">55</text>
+    <text x="274" y="412" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#cf010f">Ah</text>
+    <text x="172" y="438" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#6a7079">12V · SEALED CALCIUM</text>
+
+    <!-- divider -->
+    <rect x="322" y="354" width="2" height="76" rx="1" fill="#e1e4e9"/>
+
+    <!-- cca block -->
+    <text x="428" y="384" text-anchor="end" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="34" font-weight="900" fill="#101218">500</text>
+    <text x="428" y="402" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2" fill="#cf010f">CCA</text>
+    <text x="428" y="424" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="#6a7079">18 MONTH WARRANTY</text>
+
+    <!-- footer strip -->
+    <rect x="150" y="446" width="300" height="16" fill="#101218"/>
+    <rect x="150" y="444" width="300" height="2" fill="#cf010f"/>
+    <!-- diagonal gloss -->
+    <polygon points="150,314 238,262 292,262 150,352" fill="#ffffff" opacity="0.14"/>
+  </g>
+
+  <!-- body specular edge -->
+  <path d="M142 236 L142 482" stroke="#ffffff" stroke-opacity="0.08" stroke-width="3" stroke-linecap="round"/>
+</svg>
