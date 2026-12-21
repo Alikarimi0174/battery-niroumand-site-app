@@ -60,6 +60,13 @@ $logo_url     = get_template_directory_uri() . '/assets/images/img_brand_logo.pn
                     <li><a href="<?php echo esc_url($advisor_url); ?>">مشاوره سریع و محاسبه‌گر آمپر</a></li>
                     <li><a href="<?php echo esc_url($dash_url); ?>">داشبورد سفارش‌ها و انبار</a></li>
                     <li><a href="<?php echo esc_url(home_url('/#amazing-offers')); ?>">پیشنهاد شگفت‌انگیز هفته</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/special-offers/')); ?>">پیشنهادهای ویژه</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/battery-finder/')); ?>">انتخاب باتری بر اساس خودرو</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/faq/')); ?>">سوالات متداول</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/warranty/')); ?>">گارانتی و پشتیبانی</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/brands/')); ?>">برندهای باتری</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/about/')); ?>">درباره ما</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/contact/')); ?>">تماس با ما</a></li>
                 </ul>
             </div>
 
@@ -80,6 +87,28 @@ $logo_url     = get_template_directory_uri() . '/assets/images/img_brand_logo.pn
         </div>
     </div>
 </footer>
+
+<!-- Product specs modal (v2.3.0) — populated from card data attributes -->
+<div class="nb-specs-backdrop" id="nbSpecsBackdrop" hidden>
+    <div class="nb-specs-modal" role="dialog" aria-modal="true" aria-labelledby="nbSpecsTitle" id="nbSpecsModal">
+        <button type="button" class="nb-specs-close" id="nbSpecsClose" aria-label="بستن">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <h3 class="nb-specs-title" id="nbSpecsTitle"></h3>
+        <p class="nb-specs-brand" id="nbSpecsBrand"></p>
+        <div class="nb-specs-rows" id="nbSpecsRows"></div>
+        <p class="nb-specs-price" id="nbSpecsPrice"></p>
+        <div class="nb-specs-actions">
+            <div class="nb-qty" aria-label="انتخاب تعداد">
+                <button type="button" class="nb-qty-btn" id="nbQtyMinus" aria-label="کم کردن تعداد">−</button>
+                <span class="nb-qty-val" id="nbQtyVal" aria-live="polite">۱</span>
+                <button type="button" class="nb-qty-btn" id="nbQtyPlus" aria-label="اضافه کردن تعداد">+</button>
+            </div>
+            <a href="#" class="nb-specs-buy" id="nbSpecsBuy" rel="nofollow">افزودن به سبد خرید</a>
+            <a href="#" class="nb-specs-view" id="nbSpecsView">مشاهده صفحه محصول</a>
+        </div>
+    </div>
+</div>
 
 <?php wp_footer(); ?>
 </body>

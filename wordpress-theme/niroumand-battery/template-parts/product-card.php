@@ -45,6 +45,14 @@ if ($wc_product) {
     $rating      = (float) $wc_product->get_average_rating();
     $reviews     = (int) $wc_product->get_review_count();
     $image       = niroumand_get_product_image($wc_product, $ah, $title);
+    $spec_brand  = trim((string) get_post_meta($pid, '_nb_brand', true));
+    $spec_type   = trim((string) get_post_meta($pid, '_nb_battery_type', true));
+    $spec_tech   = trim((string) get_post_meta($pid, '_nb_technology', true));
+    $spec_pol    = trim((string) get_post_meta($pid, '_nb_polarity', true));
+    $spec_dim    = trim((string) get_post_meta($pid, '_nb_dimensions', true));
+    $spec_clim   = trim((string) get_post_meta($pid, '_nb_climate', true));
+    $spec_sku    = (string) $wc_product->get_sku();
+    $price_text  = niroumand_price_text((float) $wc_product->get_price()) . ' ریال';
 } elseif ($seed) {
     $pid        = 0;
     $title      = $seed['name'];
@@ -65,6 +73,14 @@ if ($wc_product) {
     $rating     = 0.0;
     $reviews    = 0;
     $image      = niroumand_get_product_image(null, $ah, $title);
+    $spec_brand = 'باتری نیرومند';
+    $spec_type  = 'سیلد کلسیمی';
+    $spec_tech  = 'سیلد کلسیمی (L3)';
+    $spec_pol   = '';
+    $spec_dim   = '';
+    $spec_clim  = '';
+    $spec_sku   = (string) $seed['sku'];
+    $price_text = niroumand_price_text((float) $seed['sale']) . ' ریال';
 } else {
     return;
 }
@@ -105,7 +121,23 @@ if ($show_stock && $in_stock && null !== $stock_qty && $stock_qty > 0) {
     $stock_pct = max(8, min(100, (int) round(($stock_qty / $stock_max) * 100)));
 }
 ?>
-<article class="pb-product-card isp-card" data-card data-product-id="<?php echo esc_attr($pid); ?>" data-reveal>
+<article class="pb-product-card isp-card" data-card data-product-id="<?php echo esc_attr($pid); ?>" data-reveal
+         data-title="<?php echo esc_attr($title); ?>"
+         data-permalink="<?php echo esc_url($permalink); ?>"
+         data-ah="<?php echo esc_attr($ah); ?>"
+         data-cca="<?php echo esc_attr($cca > 0 ? $cca : ''); ?>"
+         data-warranty="<?php echo esc_attr($warranty > 0 ? $warranty : ''); ?>"
+         data-brand="<?php echo esc_attr($spec_brand); ?>"
+         data-btype="<?php echo esc_attr($spec_type); ?>"
+         data-tech="<?php echo esc_attr($spec_tech); ?>"
+         data-polarity="<?php echo esc_attr($spec_pol); ?>"
+         data-dimensions="<?php echo esc_attr($spec_dim); ?>"
+         data-climate="<?php echo esc_attr($spec_clim); ?>"
+         data-sku="<?php echo esc_attr($spec_sku); ?>"
+         data-price-text="<?php echo esc_attr($price_text); ?>"
+         data-can-buy="<?php echo $can_buy ? '1' : '0'; ?>"
+         data-add-url="<?php echo esc_url($add_url); ?>"
+         style="--card-delay:0ms">
     <div class="isp-card-media">
         <a class="isp-card-thumb" href="<?php echo esc_url($permalink); ?>" aria-label="<?php echo esc_attr($title); ?>" tabindex="-1">
             <img src="<?php echo esc_url($image['url']); ?>"
@@ -174,6 +206,11 @@ if ($show_stock && $in_stock && null !== $stock_qty && $stock_qty > 0) {
                 <span class="isp-stock-text"><?php echo esc_html('فقط ' . niroumand_fa_digits($stock_qty) . ' عدد در انبار'); ?></span>
             </div>
         <?php endif; ?>
+
+        <button type="button" class="isp-specs-link" data-specs-open aria-haspopup="dialog">
+            مشاهده مشخصات فنی
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
 
         <div class="isp-card-footer">
             <div class="isp-card-price">

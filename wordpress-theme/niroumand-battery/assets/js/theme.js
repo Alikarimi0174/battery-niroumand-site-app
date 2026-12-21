@@ -872,7 +872,7 @@
             });
             return;
         }
-        $all('[data-reveal-group]').forEach(function (group) {
+        $all('[data-reveal-group], .pb-woo-grid, .isp-product-grid').forEach(function (group) {
             Array.prototype.forEach.call(group.children, function (child, i) {
                 child.setAttribute('data-reveal', '');
                 child.style.setProperty('--reveal-delay', Math.min(i * 55, 330) + 'ms');
@@ -1251,6 +1251,145 @@
     }
 
     /* ------------------------------------------------------------------
+     * Product specs modal (v2.3.0) — morph open, qty, working buy button
+     * ---------------------------------------------------------------- */
+    function initSpecsModal() {
+        var backdrop = $('#nbSpecsBackdrop');
+        if (!backdrop) return;
+        var modal = $('#nbSpecsModal', backdrop);
+        var titleEl = $('#nbSpecsTitle', backdrop);
+        var brandEl = $('#nbSpecsBrand', backdrop);
+        var rowsEl = $('#nbSpecsRows', backdrop);
+        var priceEl = $('#nbSpecsPrice', backdrop);
+        var buyBtn = $('#nbSpecsBuy', backdrop);
+        var viewBtn = $('#nbSpecsView', backdrop);
+        var qtyVal = $('#nbQtyVal', backdrop);
+        var plusBtn = $('#nbQtyPlus', backdrop);
+        var minusBtn = $('#nbQtyMinus', backdrop);
+        var closeBtn = $('#nbSpecsClose', backdrop);
+        var qty = 1;
+        var lastFocus = null;
+
+        function setQty(n) {
+            qty = Math.max(1, Math.min(99, n || 1));
+            if (qtyVal) qtyVal.textContent = toFaDigits(qty);
+            if (buyBtn) buyBtn.setAttribute('data-quantity', String(qty));
+        }
+
+        function open(card) {
+            if (!card || !modal) return;
+            lastFocus = document.activeElement;
+            var d = card.dataset;
+            if (titleEl) titleEl.textContent = d.title || '';
+            if (brandEl) brandEl.textContent = d.brand || '';
+            var rows = [
+                ['برند', d.brand],
+                ['ظرفیت', d.ah ? toFaDigits(d.ah) + ' آمپر ساعت' : ''],
+                ['نوع باتری', d.btype],
+                ['تکنولوژی', d.tech],
+                ['جریان استارت سرد (CCA)', d.cca ? toFaDigits(d.cca) : ''],
+                ['آرایش قطب‌ها', d.polarity],
+                ['ابعاد', d.dimensions],
+                ['اقلیم کاری', d.climate],
+                ['مدت گارانتی', d.warranty ? toFaDigits(d.warranty) + ' ماه' : ''],
+                ['کد محصول', d.sku]
+            ].filter(function (r) { return r[1]; });
+            if (rowsEl) {
+                rowsEl.innerHTML = rows.map(function (r) {
+                    return '<div class="nb-specs-row"><span>' + r[0] + '</span><strong></strong></div>';
+                }).join('');
+                Array.prototype.forEach.call(rowsEl.children, function (row, i) {
+                    row.querySelector('strong').textContent = rows[i][1];
+                });
+            }
+            if (priceEl) priceEl.textContent = d.priceText || '';
+            if (viewBtn) viewBtn.href = d.permalink || '#';
+            var pid = card.getAttribute('data-product-id');
+            if (buyBtn) {
+                if (d.canBuy === '1' && pid && pid !== '0') {
+                    buyBtn.href = d.addUrl || (d.permalink || '#');
+                    buyBtn.classList.add('add_to_cart_button', 'ajax_add_to_cart', 'product_type_simple');
+                    buyBtn.setAttribute('data-product_id', pid);
+                    buyBtn.textContent = 'افزودن به سبد خرید';
+                } else {
+                    buyBtn.href = d.permalink || '#';
+                    buyBtn.classList.remove('add_to_cart_button', 'ajax_add_to_cart', 'product_type_simple');
+                    buyBtn.removeAttribute('data-product_id');
+                    buyBtn.textContent = 'مشاهده و خرید محصول';
+                }
+            }
+            setQty(1);
+            backdrop.hidden = false;
+            document.body.classList.add('nb-modal-open');
+            backdrop.classList.remove('is-morph-in');
+            void backdrop.offsetWidth;
+            backdrop.classList.add('is-morph-in');
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function close() {
+            backdrop.hidden = true;
+            document.body.classList.remove('nb-modal-open');
+            if (lastFocus && lastFocus.focus) lastFocus.focus();
+        }
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('[data-specs-open]') : null;
+            if (btn) {
+                var card = btn.closest('[data-card]');
+                if (card) open(card);
+            }
+        });
+        if (closeBtn) closeBtn.addEventListener('click', close);
+        backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !backdrop.hidden) close();
+        });
+        if (plusBtn) plusBtn.addEventListener('click', function () { setQty(qty + 1); });
+        if (minusBtn) minusBtn.addEventListener('click', function () { setQty(qty - 1); });
+        if (buyBtn) buyBtn.addEventListener('click', function () {
+            if (qtyVal) qtyVal.textContent = toFaDigits(qty);
+        });
+    }
+
+    /* ------------------------------------------------------------------
+     * 3D card tilt (Folio-style, pointer-fine only, reduced-motion safe)
+     * ---------------------------------------------------------------- */
+    function initCardTilt() {
+        if (reduceMotion || !window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
+        $all('.pb-product-card').forEach(function (card) {
+            var raf = 0;
+            card.addEventListener('pointermove', function (e) {
+                if (raf) return;
+                var rect = card.getBoundingClientRect();
+                var px = (e.clientX - rect.left) / rect.width - 0.5;
+                var py = (e.clientY - rect.top) / rect.height - 0.5;
+                raf = window.requestAnimationFrame(function () {
+                    raf = 0;
+                    card.classList.add('is-tilting');
+                    card.style.transform = 'perspective(950px) rotateX(' + (-py * 6).toFixed(2) + 'deg) rotateY(' + (px * 8).toFixed(2) + 'deg) translateY(-3px)';
+                });
+            });
+            card.addEventListener('pointerleave', function () {
+                if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+                card.classList.remove('is-tilting');
+                card.style.transform = '';
+            });
+        });
+    }
+
+    /* Mobile filters toggle (shop sidebar drawer) */
+    function initFilterToggle() {
+        var btn = $('[data-filter-toggle]');
+        var panel = $('#nbFilters');
+        if (!btn || !panel) return;
+        btn.addEventListener('click', function () {
+            var open = panel.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
+
+    /* ------------------------------------------------------------------
      * Boot
      * ---------------------------------------------------------------- */
     function boot() {
@@ -1265,6 +1404,9 @@
         initWishlist();
         initProductInteractions();
         initReveal();
+        initSpecsModal();
+        initCardTilt();
+        initFilterToggle();
         initPWA();
         document.documentElement.setAttribute('data-nb-ready', '1');
     }

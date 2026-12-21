@@ -157,6 +157,9 @@ $icon_base    = get_template_directory_uri() . '/assets/icons/';
                     <li class="<?php echo is_front_page() ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/')); ?>">خانه</a></li>
                     <li class="<?php echo ($woo_active && is_shop()) ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url($shop_url); ?>">فروشگاه</a></li>
                     <li class="<?php echo is_page('quick-advisor') ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url($advisor_url); ?>">مشاوره سریع</a></li>
+                    <li class="<?php echo is_page('battery-finder') ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/battery-finder/')); ?>">انتخاب باتری خودرو</a></li>
+                    <li class="<?php echo is_page('special-offers') ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/special-offers/')); ?>">پیشنهاد ویژه</a></li>
+                    <li class="<?php echo is_page('faq') ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/faq/')); ?>">سوالات متداول</a></li>
                     <li class="nb-dash-item <?php echo is_page('dashboard') ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url($dash_url); ?>">داشبورد<?php echo niroumand_get_dash_badge_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a></li>
                 </ul>
                 <?php

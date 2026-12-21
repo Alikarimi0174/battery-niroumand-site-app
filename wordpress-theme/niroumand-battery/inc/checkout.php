@@ -194,6 +194,8 @@ function niroumand_maybe_upgrade_theme() {
 
     niroumand_ensure_iran_shipping_zone();
     niroumand_sync_catalog_warranty();
+    niroumand_sync_catalog_meta();
+    niroumand_seed_info_pages();
 
     update_option('niroumand_theme_db_version', NIROUMAND_THEME_VERSION);
 }

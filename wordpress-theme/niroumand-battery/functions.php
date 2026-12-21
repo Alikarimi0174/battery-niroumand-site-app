@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NIROUMAND_THEME_VERSION', '2.2.0');
+define('NIROUMAND_THEME_VERSION', '2.3.0');
 
 /**
  * Convert Latin digits to Persian digits.
@@ -154,6 +154,7 @@ require_once get_template_directory() . '/inc/pwa.php';
 require_once get_template_directory() . '/inc/account.php';
 require_once get_template_directory() . '/inc/checkout.php';
 require_once get_template_directory() . '/inc/sms.php';
+require_once get_template_directory() . '/inc/catalog.php';
 
 /**
  * HPOS-aware WooCommerce orders admin URL.
@@ -528,6 +529,21 @@ function niroumand_enqueue_assets() {
         NIROUMAND_THEME_VERSION,
         true
     );
+
+    if (class_exists('WooCommerce') && is_page_template('page-battery-finder.php')) {
+        wp_enqueue_script(
+            'niroumand-finder',
+            get_template_directory_uri() . '/assets/js/finder.js',
+            array(),
+            NIROUMAND_THEME_VERSION,
+            true
+        );
+        wp_localize_script('niroumand-finder', 'niroumandFinder', array(
+            'cars'     => niroumand_get_car_profiles(),
+            'liveByAh' => niroumand_get_live_products_by_ah(),
+            'shopUrl'  => esc_url_raw(wc_get_page_permalink('shop')),
+        ));
+    }
 
     if (class_exists('WooCommerce')) {
         wp_enqueue_script('wc-add-to-cart');
