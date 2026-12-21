@@ -106,6 +106,7 @@ $logo_url     = get_template_directory_uri() . '/assets/images/img_brand_logo.pn
             </div>
             <a href="#" class="nb-specs-buy" id="nbSpecsBuy" rel="nofollow">افزودن به سبد خرید</a>
             <a href="#" class="nb-specs-view" id="nbSpecsView">مشاهده صفحه محصول</a>
+            <a href="#" class="nb-specs-cart" id="nbSpecsCart">نمایش سبد خرید</a>
         </div>
     </div>
 </div>

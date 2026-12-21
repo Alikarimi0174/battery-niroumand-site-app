@@ -4,7 +4,7 @@ Theme URI: https://www.niroumand.ir
 Author: شرکت باتری نیرومند
 Author URI: https://www.niroumand.ir
 Description: قالب اختصاصی راست‌به‌چپ (RTL) وردپرس و ووکامرس برای شرکت باتری نیرومند — هویت بصری سبز فسفری و سفید با الهام از iShop؛ اسلایدر Hero، کارت محصول لوکس، پیشنهاد شگفت‌انگیز با تایمر واقعی، بنرهای تبلیغاتی، کاروسل محصولات، محاسبه‌گر آمپر باتری، مشاوره سریع، داشبورد مدیریت و PWA.
-Version: 2.5.0
+Version: 2.6.0
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -6076,3 +6076,24 @@ body.nb-modal-open { overflow: hidden; }
   .nb-why-card, .nb-why-ico, .nb-why-media img { transition: none; }
   .nb-why-card:hover { transform: none; }
 }
+
+/* ==========================================================================
+   21. v2.6.0 — Specs modal: cart button (buy flow)
+   ========================================================================== */
+.nb-specs-cart {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--pb-accent);
+  color: var(--pb-accent-text);
+  font-family: var(--pb-head-font);
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: transform 0.45s var(--pb-spring), background-color 0.25s ease, color 0.25s ease;
+}
+.nb-specs-cart:hover { background: var(--pb-phosphor); color: var(--pb-phosphor-ink); border-color: transparent; }
+.nb-specs-cart:active { transform: scale(0.96); }
+.nb-specs-actions .nb-specs-view { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .nb-specs-cart { transition: none; } }

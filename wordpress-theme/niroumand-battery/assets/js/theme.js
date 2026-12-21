@@ -1263,6 +1263,7 @@
         var priceEl = $('#nbSpecsPrice', backdrop);
         var buyBtn = $('#nbSpecsBuy', backdrop);
         var viewBtn = $('#nbSpecsView', backdrop);
+        var cartBtn = $('#nbSpecsCart', backdrop);
         var qtyVal = $('#nbQtyVal', backdrop);
         var plusBtn = $('#nbQtyPlus', backdrop);
         var minusBtn = $('#nbQtyMinus', backdrop);
@@ -1305,6 +1306,10 @@
             }
             if (priceEl) priceEl.textContent = d.priceText || '';
             if (viewBtn) viewBtn.href = d.permalink || '#';
+            if (cartBtn) {
+                var themeData = window.niroumandTheme || {};
+                cartBtn.href = themeData.cartUrl || '/cart/';
+            }
             var pid = card.getAttribute('data-product-id');
             if (buyBtn) {
                 if (d.canBuy === '1' && pid && pid !== '0') {
@@ -1341,6 +1346,29 @@
                 if (card) open(card);
             }
         });
+
+        /* v2.6.0 — card "خرید" button opens this box instead of adding directly,
+           so the user confirms quantity/price first. Capture phase +
+           stopPropagation keeps WooCommerce's ajax handler from firing. */
+        document.addEventListener('click', function (e) {
+            var buy = e.target.closest ? e.target.closest('.isp-buy-btn') : null;
+            if (!buy || backdrop.contains(buy)) return;
+            var card = buy.closest('[data-card]');
+            if (!card || card.dataset.canBuy !== '1') return;
+            e.preventDefault();
+            e.stopPropagation();
+            open(card);
+        }, true);
+
+        /* After a successful add from the modal: close it (continue shopping). */
+        if (window.jQuery) {
+            window.jQuery(document.body).on('added_to_cart', function () {
+                if (!backdrop.hidden) {
+                    close();
+                    showToast('به سبد خرید اضافه شد.', 'ok');
+                }
+            });
+        }
         if (closeBtn) closeBtn.addEventListener('click', close);
         backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
         document.addEventListener('keydown', function (e) {
