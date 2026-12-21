@@ -1269,6 +1269,8 @@
         var minusBtn = $('#nbQtyMinus', backdrop);
         var closeBtn = $('#nbSpecsClose', backdrop);
         var qty = 1;
+        var currentPid = '';
+        var currentCanBuy = false;
         var lastFocus = null;
 
         function setQty(n) {
@@ -1311,16 +1313,17 @@
                 cartBtn.href = themeData.cartUrl || '/cart/';
             }
             var pid = card.getAttribute('data-product-id');
+            currentPid = pid && pid !== '0' ? pid : '';
+            currentCanBuy = d.canBuy === '1' && !!currentPid;
             if (buyBtn) {
-                if (d.canBuy === '1' && pid && pid !== '0') {
+                /* Manual ajax add (v2.7.0): never navigate away from the page. */
+                buyBtn.classList.remove('add_to_cart_button', 'ajax_add_to_cart', 'product_type_simple');
+                buyBtn.removeAttribute('data-product_id');
+                if (currentCanBuy) {
                     buyBtn.href = d.addUrl || (d.permalink || '#');
-                    buyBtn.classList.add('add_to_cart_button', 'ajax_add_to_cart', 'product_type_simple');
-                    buyBtn.setAttribute('data-product_id', pid);
                     buyBtn.textContent = 'افزودن به سبد خرید';
                 } else {
                     buyBtn.href = d.permalink || '#';
-                    buyBtn.classList.remove('add_to_cart_button', 'ajax_add_to_cart', 'product_type_simple');
-                    buyBtn.removeAttribute('data-product_id');
                     buyBtn.textContent = 'مشاهده و خرید محصول';
                 }
             }
@@ -1359,16 +1362,6 @@
             e.stopPropagation();
             open(card);
         }, true);
-
-        /* After a successful add from the modal: close it (continue shopping). */
-        if (window.jQuery) {
-            window.jQuery(document.body).on('added_to_cart', function () {
-                if (!backdrop.hidden) {
-                    close();
-                    showToast('به سبد خرید اضافه شد.', 'ok');
-                }
-            });
-        }
         if (closeBtn) closeBtn.addEventListener('click', close);
         backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
         document.addEventListener('keydown', function (e) {
@@ -1376,8 +1369,41 @@
         });
         if (plusBtn) plusBtn.addEventListener('click', function () { setQty(qty + 1); });
         if (minusBtn) minusBtn.addEventListener('click', function () { setQty(qty - 1); });
-        if (buyBtn) buyBtn.addEventListener('click', function () {
-            if (qtyVal) qtyVal.textContent = toFaDigits(qty);
+        if (buyBtn) buyBtn.addEventListener('click', function (e) {
+            /* v2.7.0 — add via ajax without leaving the page, then close the box. */
+            if (!currentCanBuy || !currentPid) return; // fallback: follow href (product page)
+            e.preventDefault();
+            if (buyBtn.dataset.busy) return;
+            buyBtn.dataset.busy = '1';
+            var oldText = buyBtn.textContent;
+            buyBtn.textContent = 'در حال افزودن…';
+            var themeData = window.niroumandTheme || {};
+            var endpoint = (themeData.homeUrl || '/') + '?wc-ajax=add_to_cart';
+            var fd = new FormData();
+            fd.append('product_id', currentPid);
+            fd.append('quantity', String(qty));
+            fetch(endpoint, {
+                method: 'POST',
+                body: fd,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(function (r) {
+                return r.text().then(function () { return r.ok; });
+            }).then(function (ok) {
+                delete buyBtn.dataset.busy;
+                buyBtn.textContent = oldText;
+                if (ok) {
+                    close();
+                    showToast('به سبد خرید اضافه شد.', 'ok');
+                    if (window.jQuery) window.jQuery(document.body).trigger('wc_fragment_refresh');
+                } else {
+                    showToast('افزودن به سبد ناموفق بود؛ دوباره تلاش کنید.', 'error');
+                }
+            }).catch(function () {
+                delete buyBtn.dataset.busy;
+                buyBtn.textContent = oldText;
+                showToast('افزودن به سبد ناموفق بود؛ دوباره تلاش کنید.', 'error');
+            });
         });
     }
 
@@ -1513,11 +1539,31 @@
         input.addEventListener('blur', function () { window.setTimeout(function () { box.hidden = true; }, 180); });
     }
 
+    /* Fixed header spacing (v2.7.0) — header is position:fixed (CSS);
+       keep body offset in sync with its real height (compact/mobile aware). */
+    function initFixedHeader() {
+        var header = $('.isp-header');
+        if (!header) return;
+        function sync() {
+            var h = header.offsetHeight || 0;
+            document.body.style.paddingTop = h + 'px';
+            document.documentElement.style.setProperty('--nb-header-h', h + 'px');
+        }
+        sync();
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(sync).observe(header);
+        }
+        window.addEventListener('resize', sync);
+        window.addEventListener('load', sync);
+        window.setTimeout(sync, 600);
+    }
+
     /* ------------------------------------------------------------------
      * Boot
      * ---------------------------------------------------------------- */
     function boot() {
         initTheme();
+        initFixedHeader();
         initHeader();
         initPriceDigits();
         initOrderState();

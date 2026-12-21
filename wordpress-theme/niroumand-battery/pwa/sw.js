@@ -1,7 +1,7 @@
 /* Niroumand Battery PWA Service Worker */
 'use strict';
 
-const VERSION = 'nb-pwa-v2.6.0';
+const VERSION = 'nb-pwa-v2.7.0';
 const SHELL_CACHE = 'nb-shell-' + VERSION;
 const ASSET_CACHE = 'nb-assets-' + VERSION;
 const IMG_CACHE = 'nb-img-' + VERSION;

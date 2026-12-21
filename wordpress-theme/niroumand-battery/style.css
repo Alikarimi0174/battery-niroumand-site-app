@@ -4,7 +4,7 @@ Theme URI: https://www.niroumand.ir
 Author: شرکت باتری نیرومند
 Author URI: https://www.niroumand.ir
 Description: قالب اختصاصی راست‌به‌چپ (RTL) وردپرس و ووکامرس برای شرکت باتری نیرومند — هویت بصری سبز فسفری و سفید با الهام از iShop؛ اسلایدر Hero، کارت محصول لوکس، پیشنهاد شگفت‌انگیز با تایمر واقعی، بنرهای تبلیغاتی، کاروسل محصولات، محاسبه‌گر آمپر باتری، مشاوره سریع، داشبورد مدیریت و PWA.
-Version: 2.6.0
+Version: 2.7.0
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -6097,3 +6097,22 @@ body.nb-modal-open { overflow: hidden; }
 .nb-specs-cart:active { transform: scale(0.96); }
 .nb-specs-actions .nb-specs-view { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .nb-specs-cart { transition: none; } }
+
+/* ==========================================================================
+   22. v2.7.0 — Fixed header (always pinned, incl. mobile) + no-redirect add
+   ========================================================================== */
+body { overflow-x: clip; }
+.isp-header {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 900;
+}
+body.admin-bar .isp-header { top: 32px; }
+@media (max-width: 782px) {
+  body.admin-bar .isp-header { top: 46px; }
+}
+section[id], div[id="pb-battery-calculator"] {
+  scroll-margin-top: calc(var(--nb-header-h, 130px) + 14px);
+}
+html { scroll-padding-top: calc(var(--nb-header-h, 130px) + 14px); }
