@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NIROUMAND_THEME_VERSION', '2.1.0');
+define('NIROUMAND_THEME_VERSION', '2.2.0');
 
 /**
  * Convert Latin digits to Persian digits.
@@ -201,7 +201,7 @@ function niroumand_get_l3_catalog() {
             'discount'  => 5,
             'stock'     => 14,
             'cca'       => 460,
-            'warranty'  => 18,
+            'warranty'  => 12,
             'slug'      => 'l3-50ah',
             'cat_label' => '۵۰ آمپر',
             'desc'      => 'باتری سیلد کلسیمی سری L3 شرکت باتری نیرومند با ظرفیت ۵۰ آمپر ساعت، مناسب خودروهای شهری کم‌مصرف با استارت مطمئن.',
@@ -215,7 +215,7 @@ function niroumand_get_l3_catalog() {
             'discount'  => 6,
             'stock'     => 16,
             'cca'       => 500,
-            'warranty'  => 18,
+            'warranty'  => 12,
             'slug'      => 'l3-55ah',
             'cat_label' => '۵۵ آمپر',
             'desc'      => 'باتری ۵۵ آمپر سری L3 شرکت باتری نیرومند با صفحات پرچگالی مقاوم در برابر گرمای تابستان و شارژپذیری سریع دینام.',
@@ -229,7 +229,7 @@ function niroumand_get_l3_catalog() {
             'discount'  => 8,
             'stock'     => 20,
             'cca'       => 550,
-            'warranty'  => 18,
+            'warranty'  => 12,
             'slug'      => 'l3-60ah',
             'cat_label' => '۶۰ آمپر',
             'desc'      => 'پرفروش‌ترین باتری ۶۰ آمپر سری L3 شرکت باتری نیرومند، انتخاب ایده‌آل برای پژو ۴۰۵، پارس، سمند، تندر ۹۰ و خودروهای هم‌رده.',
@@ -243,10 +243,10 @@ function niroumand_get_l3_catalog() {
             'discount'  => 10,
             'stock'     => 12,
             'cca'       => 620,
-            'warranty'  => 24,
+            'warranty'  => 18,
             'slug'      => 'l3-66ah',
             'cat_label' => '۶۶ آمپر',
-            'desc'      => 'باتری ۶۶ آمپر پرقدرت سری L3 شرکت باتری نیرومند با ۲۴ ماه گارانتی، مناسب دنا پلاس، سورن توربو، شاهین و خودروهای مجهز به آپشن برقی.',
+            'desc'      => 'باتری ۶۶ آمپر پرقدرت سری L3 شرکت باتری نیرومند با ۱۸ ماه گارانتی، مناسب دنا پلاس، سورن توربو، شاهین و خودروهای مجهز به آپشن برقی.',
         ),
         array(
             'sku'       => 'NB-L3-70',
@@ -257,7 +257,7 @@ function niroumand_get_l3_catalog() {
             'discount'  => 8,
             'stock'     => 5,
             'cca'       => 660,
-            'warranty'  => 24,
+            'warranty'  => 18,
             'slug'      => 'l3-70ah',
             'cat_label' => '۷۰ آمپر',
             'desc'      => 'باتری ۷۰ آمپر سری L3 شرکت باتری نیرومند با توان استارت سنگین و پایداری ولتاژ عالی برای کراس‌اوورها و خودروهای با سیستم صوتی تقویت‌شده.',
@@ -271,12 +271,61 @@ function niroumand_get_l3_catalog() {
             'discount'  => 12,
             'stock'     => 9,
             'cca'       => 710,
-            'warranty'  => 24,
+            'warranty'  => 18,
             'slug'      => 'l3-74ah',
             'cat_label' => '۷۴ آمپر',
             'desc'      => 'قوی‌ترین مدل سری L3 شرکت باتری نیرومند با ظرفیت ۷۴ آمپر ساعت و قدرت استارت ۷۱۰ CCA برای خودروهای توربو، شاسی‌بلند و کاربری سنگین.',
         ),
     );
+}
+
+/**
+ * Sync warranty months and related copy for previously seeded L3 products.
+ * v2.2.0 — warranty range changed from 18–24 to 12–18 months.
+ */
+function niroumand_sync_catalog_warranty() {
+    if (!function_exists('wc_get_product_id_by_sku')) {
+        return;
+    }
+    foreach (niroumand_get_l3_catalog() as $item) {
+        $pid = wc_get_product_id_by_sku($item['sku']);
+        if (!$pid) {
+            continue;
+        }
+        update_post_meta($pid, '_nb_warranty_months', (int) $item['warranty']);
+
+        $post = get_post($pid);
+        if (!$post) {
+            continue;
+        }
+
+        $update = array();
+
+        $short = (string) $post->post_excerpt;
+        if ('' === $short || false !== strpos($short, 'قالب L3 شرکت باتری نیرومند')) {
+            $new_short = 'قالب L3 شرکت باتری نیرومند • ' . niroumand_fa_digits($item['ah']) . ' آمپر • گارانتی ' . niroumand_fa_digits($item['warranty']) . ' ماه';
+            if ($new_short !== $short) {
+                $update['post_excerpt'] = $new_short;
+            }
+        }
+
+        $content = (string) $post->post_content;
+        if ('' !== $content) {
+            $new_content = str_replace(
+                array('۱۸ تا ۲۴ ماه', '18 تا 24 ماه', '۲۴ ماه', '24 ماه'),
+                array('۱۲ تا ۱۸ ماه', '12 تا 18 ماه', '۱۸ ماه', '18 ماه'),
+                $content
+            );
+            if ($new_content !== $content) {
+                $update['post_content'] = $new_content;
+            }
+        }
+
+        if (!empty($update)) {
+            $update['ID'] = $pid;
+            wp_update_post($update);
+        }
+    }
 }
 
 /**

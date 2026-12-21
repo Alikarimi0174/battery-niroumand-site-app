@@ -23,7 +23,7 @@ $icon_base    = get_template_directory_uri() . '/assets/icons/';
 <head>
     <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#CF010F">
+    <meta name="theme-color" content="#0A8518">
     <meta name="format-detection" content="telephone=no">
     <link rel="manifest" href="<?php echo esc_url(home_url('/manifest.webmanifest')); ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?php echo esc_url($icon_base . 'favicon-32.png'); ?>">

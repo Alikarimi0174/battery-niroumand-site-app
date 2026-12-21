@@ -24,10 +24,11 @@ $total_fa = niroumand_fa_digits($total);
                 <div class="isp-hero-track" data-hero-track>
                     <?php foreach ($slides as $index => $slide) :
                         $is_first = ($index === 0);
-                        $bg       = !empty($slide['bg']) ? $slide['bg'] : '#CF010F';
-                        $deep     = !empty($slide['bg_deep']) ? $slide['bg_deep'] : '#A6000C';
+                        $bg       = !empty($slide['bg']) ? $slide['bg'] : '#0A8518';
+                        $deep     = !empty($slide['bg_deep']) ? $slide['bg_deep'] : '#043D0C';
+                        $glow     = !empty($slide['glow']) ? $slide['glow'] : 'rgba(255, 255, 255, 0.2)';
                         $ink      = !empty($slide['ink']) ? $slide['ink'] : '#FFFFFF';
-                        $style    = sprintf('--slide-bg:%s;--slide-deep:%s;--slide-ink:%s;', $bg, $deep, $ink);
+                        $style    = sprintf('--slide-bg:%s;--slide-deep:%s;--slide-glow:%s;--slide-ink:%s;', $bg, $deep, $glow, $ink);
                         $label    = sprintf('اسلاید %s از %s', niroumand_fa_digits($index + 1), $total_fa);
                         ?>
                         <article class="isp-hero-slide<?php echo $is_first ? ' is-active' : ''; ?>"

@@ -1,7 +1,7 @@
 /* Niroumand Battery PWA Service Worker */
 'use strict';
 
-const VERSION = 'nb-pwa-v2.1.0';
+const VERSION = 'nb-pwa-v2.2.0';
 const SHELL_CACHE = 'nb-shell-' + VERSION;
 const ASSET_CACHE = 'nb-assets-' + VERSION;
 const IMG_CACHE = 'nb-img-' + VERSION;
@@ -38,11 +38,11 @@ const PRECACHE_SHELL = [
 function offlineHtml() {
   return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<meta name="theme-color" content="#CF010F"><title>اتصال اینترنت قطع است | باتری نیرومند</title>' +
+    '<meta name="theme-color" content="#0A8518"><title>اتصال اینترنت قطع است | باتری نیرومند</title>' +
     '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FBFCFC;color:#0A0912;font-family:Tahoma,"Segoe UI",sans-serif;padding:24px}' +
     '.box{max-width:420px;width:100%;background:#fff;border-radius:24px;padding:36px 28px;text-align:center;box-shadow:0 18px 50px -20px rgba(10,9,18,.25)}' +
-    '.mark{width:76px;height:76px;margin:0 auto 18px;border-radius:22px;background:#CF010F;display:flex;align-items:center;justify-content:center}' +
-    '.mark svg{width:44px;height:44px;fill:#fff}h1{font-size:1.35rem;margin:0 0 10px}p{color:#6B6F76;line-height:1.9;margin:0 0 22px;font-size:.95rem}' +
+    '.mark{width:76px;height:76px;margin:0 auto 18px;border-radius:22px;background:#39FF14;box-shadow:0 0 0 6px rgba(57,255,20,.18);display:flex;align-items:center;justify-content:center}' +
+    '.mark svg{width:44px;height:44px;fill:#052E0B}h1{font-size:1.35rem;margin:0 0 10px}p{color:#6B6F76;line-height:1.9;margin:0 0 22px;font-size:.95rem}' +
     'button,a.btn{border:0;border-radius:999px;background:#0A0912;color:#fff;padding:12px 26px;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}' +
     '</style></head><body><div class="box"><div class="mark"><svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.2h5.2L9.6 22 19 10.3h-5.4z"/></svg></div>' +
     '<h1>اتصال اینترنت قطع است</h1><p>برای مشاهده صفحه‌های جدید یا ثبت سفارش به اینترنت متصل شوید. صفحه‌هایی که قبلاً باز کرده‌اید در حالت آفلاین در دسترس هستند.</p>' +

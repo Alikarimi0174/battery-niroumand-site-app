@@ -1,6 +1,6 @@
 <?php
 /**
- * DiscountCampaignGrid — one large blue promotional banner + two compact red/terracotta banners.
+ * DiscountCampaignGrid — one large blue promotional banner + two compact green/phosphor banners.
  *
  * @package niroumand-battery
  */

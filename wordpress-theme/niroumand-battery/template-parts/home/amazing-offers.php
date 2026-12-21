@@ -1,6 +1,6 @@
 <?php
 /**
- * AmazingOffersSection — red campaign banner (right) + real countdown + horizontal product carousel (left).
+ * AmazingOffersSection — green campaign banner (right) + real countdown + horizontal product carousel (left).
  *
  * Args: products (WC_Product[]), seeds (array fallback)
  *

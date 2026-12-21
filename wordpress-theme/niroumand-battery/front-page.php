@@ -1,13 +1,13 @@
 <?php
 /**
- * Homepage Template — iShop-inspired red/white identity for Niroumand Battery.
+ * Homepage Template — iShop-inspired phosphor-green/white identity for Niroumand Battery.
  *
  * Section order (structure first, animations layered on top):
  *  1) Hero Slider
  *  2) Quick battery categories (L3 circles) + service features strip
- *  3) Amazing Offers (red campaign banner + real countdown + product carousel)
+ *  3) Amazing Offers (green campaign banner + real countdown + product carousel)
  *  4) Premium product grid (iShop white cards)
- *  5) Promotional discount banners (1 large blue + 2 compact red/terracotta)
+ *  5) Promotional discount banners (1 large blue + 2 compact green/phosphor)
  *  6) Best-sellers product carousel with section header + arrows
  *  7) Battery amperage calculator (existing component)
  *  8) Quick access + official notice
@@ -120,7 +120,7 @@ $img_base = niroumand_products_image_base();
                 </span>
                 <span class="isp-feature-text">
                     <strong>ضمانت اصالت و گارانتی رسمی</strong>
-                    <span>۱۸ تا ۲۴ ماه گارانتی شرکت باتری نیرومند</span>
+                    <span>۱۲ تا ۱۸ ماه گارانتی شرکت باتری نیرومند</span>
                 </span>
             </li>
             <li class="isp-feature">

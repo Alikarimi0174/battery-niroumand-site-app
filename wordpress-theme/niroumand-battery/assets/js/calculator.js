@@ -133,7 +133,7 @@
             }
             if (specsEl) {
                 var cca = (live && live.cca) ? live.cca : (seed ? seed.cca : 550);
-                var warranty = (live && live.warranty) ? live.warranty : (seed ? seed.warranty : 18);
+                var warranty = (live && live.warranty) ? live.warranty : (seed ? seed.warranty : 12);
                 var stockText = (live && live.stock) ? live.stock : 'موجود';
                 specsEl.textContent = 'خودرو: ' + car.model + ' • قطبیت: ' + car.polarity + ' • CCA: ' + toFa(cca) + ' • گارانتی: ' + toFa(warranty) + ' ماه (' + stockText + ')';
             }

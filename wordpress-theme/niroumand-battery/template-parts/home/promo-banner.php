@@ -15,9 +15,9 @@ if (empty($b['title'])) {
     return;
 }
 $size  = isset($args['size']) ? (string) $args['size'] : 'small';
-$tone  = !empty($b['tone']) ? $b['tone'] : 'red';
-$bg    = !empty($b['bg']) ? $b['bg'] : '#CF010F';
-$deep  = !empty($b['bg_deep']) ? $b['bg_deep'] : '#A6000C';
+$tone  = !empty($b['tone']) ? $b['tone'] : 'green';
+$bg    = !empty($b['bg']) ? $b['bg'] : '#0A8518';
+$deep  = !empty($b['bg_deep']) ? $b['bg_deep'] : '#043D0C';
 $style = sprintf('--promo-bg:%s;--promo-deep:%s;', $bg, $deep);
 ?>
 <a class="isp-promo isp-promo--<?php echo esc_attr($size); ?> isp-promo--<?php echo esc_attr($tone); ?>"

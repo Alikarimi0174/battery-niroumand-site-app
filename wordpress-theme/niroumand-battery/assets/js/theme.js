@@ -86,7 +86,7 @@
         document.documentElement.setAttribute('data-theme', valid);
         var meta = $('meta[name="theme-color"]');
         if (meta) {
-            meta.setAttribute('content', valid === 'dark' ? '#120F18' : '#CF010F');
+            meta.setAttribute('content', valid === 'dark' ? '#120F18' : '#0A8518');
         }
         $all('[data-theme-toggle]').forEach(function (btn) {
             btn.setAttribute('aria-pressed', valid === 'dark' ? 'true' : 'false');

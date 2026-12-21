@@ -51,7 +51,7 @@ function niroumand_get_manifest_array() {
         'display'          => 'standalone',
         'display_override' => array('standalone', 'minimal-ui', 'browser'),
         'orientation'      => 'any',
-        'theme_color'      => '#CF010F',
+        'theme_color'      => '#0A8518',
         'background_color' => '#FBFCFC',
         'categories'       => array('shopping', 'business'),
         'icons'            => array(

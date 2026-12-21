@@ -193,6 +193,7 @@ function niroumand_maybe_upgrade_theme() {
     update_option('woocommerce_checkout_phone_field', 'required');
 
     niroumand_ensure_iran_shipping_zone();
+    niroumand_sync_catalog_warranty();
 
     update_option('niroumand_theme_db_version', NIROUMAND_THEME_VERSION);
 }

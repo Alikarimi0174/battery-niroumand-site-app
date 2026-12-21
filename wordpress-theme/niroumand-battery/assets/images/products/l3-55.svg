@@ -27,8 +27,8 @@
       <stop offset="1" stop-color="#8d939d"/>
     </linearGradient>
     <linearGradient id="bolt55" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff5b52"/>
-      <stop offset="1" stop-color="#b8000d"/>
+      <stop offset="0" stop-color="#39ff14"/>
+      <stop offset="1" stop-color="#064f11"/>
     </linearGradient>
     <radialGradient id="shadow55" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#0b0d12" stop-opacity="0.42"/>
@@ -78,9 +78,9 @@
   <rect x="155" y="112" width="34" height="36" rx="8" fill="url(#silver55)"/>
   <ellipse cx="172" cy="114" rx="17" ry="6.5" fill="#eceef1"/>
   <ellipse cx="172" cy="114" rx="9" ry="3.2" fill="#a9afb9"/>
-  <!-- terminals: positive (right, red) -->
+  <!-- terminals: positive (right, green) -->
   <rect x="394" y="132" width="68" height="34" rx="9" fill="#0b0d10"/>
-  <rect x="398" y="136" width="60" height="15" rx="6" fill="#cf010f"/>
+  <rect x="398" y="136" width="60" height="15" rx="6" fill="#0a8518"/>
   <rect x="411" y="112" width="34" height="36" rx="8" fill="url(#silver55)"/>
   <ellipse cx="428" cy="114" rx="17" ry="6.5" fill="#eceef1"/>
   <ellipse cx="428" cy="114" rx="9" ry="3.2" fill="#a9afb9"/>
@@ -89,7 +89,7 @@
   <rect x="150" y="262" width="300" height="200" rx="16" fill="url(#label55)" stroke="#cfd3da" stroke-width="2"/>
   <g clip-path="url(#labelClip55)">
     <!-- brand bar -->
-    <rect x="150" y="262" width="300" height="52" fill="#cf010f"/>
+    <rect x="150" y="262" width="300" height="52" fill="#0a8518"/>
     <rect x="150" y="262" width="300" height="10" fill="#ffffff" opacity="0.10"/>
     <!-- bolt mark -->
     <g transform="translate(166 270) scale(0.62)">
@@ -100,11 +100,11 @@
 
     <!-- brand line -->
     <text x="428" y="340" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="2.2" fill="#767c86">NIROUMAND BATTERY</text>
-    <rect x="166" y="331" width="52" height="3" rx="1.5" fill="#cf010f"/>
+    <rect x="166" y="331" width="52" height="3" rx="1.5" fill="#0a8518"/>
 
     <!-- capacity -->
     <text x="170" y="412" text-anchor="start" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="78" font-weight="900" fill="#101218" letter-spacing="-2">55</text>
-    <text x="274" y="412" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#cf010f">Ah</text>
+    <text x="274" y="412" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#0a8518">Ah</text>
     <text x="172" y="438" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#6a7079">12V · SEALED CALCIUM</text>
 
     <!-- divider -->
@@ -112,12 +112,12 @@
 
     <!-- cca block -->
     <text x="428" y="384" text-anchor="end" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="34" font-weight="900" fill="#101218">500</text>
-    <text x="428" y="402" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2" fill="#cf010f">CCA</text>
-    <text x="428" y="424" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="#6a7079">18 MONTH WARRANTY</text>
+    <text x="428" y="402" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2" fill="#0a8518">CCA</text>
+    <text x="428" y="424" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="#6a7079">12 MONTH WARRANTY</text>
 
     <!-- footer strip -->
     <rect x="150" y="446" width="300" height="16" fill="#101218"/>
-    <rect x="150" y="444" width="300" height="2" fill="#cf010f"/>
+    <rect x="150" y="444" width="300" height="2" fill="#0a8518"/>
     <!-- diagonal gloss -->
     <polygon points="150,314 238,262 292,262 150,352" fill="#ffffff" opacity="0.14"/>
   </g>
