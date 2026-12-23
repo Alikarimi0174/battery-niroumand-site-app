@@ -379,7 +379,7 @@ add_action('admin_menu', function () {
         'niroumand-car-profiles',
         'niroumand_render_car_profiles_page'
     );
-});
+}, 20);
 
 function niroumand_render_car_profiles_page() {
     if (!current_user_can('manage_options')) {
