@@ -197,6 +197,9 @@ function niroumand_maybe_upgrade_theme() {
     niroumand_sync_catalog_meta();
     niroumand_seed_info_pages();
     niroumand_seed_blog_articles();
+    if (function_exists('niroumand_ensure_splash_flow')) {
+        niroumand_ensure_splash_flow();
+    }
 
     update_option('niroumand_theme_db_version', NIROUMAND_THEME_VERSION);
 }

@@ -38,6 +38,7 @@ add_action('init', function () {
 function niroumand_get_manifest_array() {
     $base = untrailingslashit(get_template_directory_uri());
     $home = untrailingslashit(home_url('/'));
+    $home_page = untrailingslashit(function_exists('niroumand_home_url') ? niroumand_home_url() : home_url('/home/'));
 
     return array(
         'id'               => $home . '/',
@@ -83,7 +84,7 @@ function niroumand_get_manifest_array() {
             array(
                 'name'       => 'پیشنهاد شگفت‌انگیز',
                 'short_name' => 'تخفیف‌ها',
-                'url'        => $home . '/#amazing-offers',
+                'url'        => $home_page . '/#amazing-offers',
             ),
             array(
                 'name'       => 'سبد خرید',

@@ -11,8 +11,10 @@ if (!defined('ABSPATH')) {
 }
 
 $why_img = get_template_directory_uri() . '/assets/images/img_hero_efb.jpg';
-$phone_display = '۰۹۱۰۲۲۹۱۲۶۰';
-$phone_href = 'tel:+989102291260';
+/* Phone number comes from the single central config: inc/contact-config.php */
+$consult_phone = niroumand_get_consult_phone();
+$phone_display = $consult_phone['display'];
+$phone_href    = 'tel:' . $consult_phone['tel'];
 $cards = array(
     array(
         'title' => 'تست رایگان دینام و نصب تخصصی',

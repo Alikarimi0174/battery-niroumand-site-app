@@ -128,7 +128,7 @@ function niroumand_get_hero_slides() {
     $shop_url     = class_exists('WooCommerce') ? wc_get_page_permalink('shop') : home_url('/');
     $advisor_page = get_page_by_path('quick-advisor');
     $advisor_url  = $advisor_page ? get_permalink($advisor_page) : home_url('/quick-advisor/');
-    $offers_url   = home_url('/#amazing-offers');
+    $offers_url   = niroumand_home_url() . '#amazing-offers';
 
     $slides = array(
         array(
@@ -199,7 +199,7 @@ function niroumand_get_promo_banners() {
     $shop_url     = class_exists('WooCommerce') ? wc_get_page_permalink('shop') : home_url('/');
     $advisor_page = get_page_by_path('quick-advisor');
     $advisor_url  = $advisor_page ? get_permalink($advisor_page) : home_url('/quick-advisor/');
-    $offers_url   = home_url('/#amazing-offers');
+    $offers_url   = niroumand_home_url() . '#amazing-offers';
 
     return apply_filters('niroumand_promo_banners', array(
         'large' => array(

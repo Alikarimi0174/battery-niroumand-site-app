@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NIROUMAND_THEME_VERSION', '2.7.1');
+define('NIROUMAND_THEME_VERSION', '2.8.0');
 
 /**
  * Convert Latin digits to Persian digits.
@@ -149,6 +149,8 @@ function niroumand_jalali_date($datetime = null) {
 /**
  * Homepage content data, product image resolver, Customizer settings and PWA endpoints.
  */
+require_once get_template_directory() . '/inc/contact-config.php';
+require_once get_template_directory() . '/inc/splash.php';
 require_once get_template_directory() . '/inc/home-data.php';
 require_once get_template_directory() . '/inc/pwa.php';
 require_once get_template_directory() . '/inc/account.php';
@@ -555,6 +557,24 @@ add_filter('woocommerce_product_loop_end', function () {
  * Enqueue Styles & Scripts
  */
 function niroumand_enqueue_assets() {
+    /* Splash screen at `/` (v2.8.0): standalone stylesheet + behaviour only. */
+    if (is_front_page()) {
+        wp_enqueue_style(
+            'niroumand-splash',
+            get_template_directory_uri() . '/assets/css/splash.css',
+            array(),
+            NIROUMAND_THEME_VERSION
+        );
+        wp_enqueue_script(
+            'niroumand-splash',
+            get_template_directory_uri() . '/assets/js/splash.js',
+            array(),
+            NIROUMAND_THEME_VERSION,
+            true
+        );
+        return;
+    }
+
     wp_enqueue_style(
         'niroumand-style',
         get_stylesheet_uri(),
@@ -577,6 +597,16 @@ function niroumand_enqueue_assets() {
         NIROUMAND_THEME_VERSION,
         true
     );
+
+    if (is_page_template('page-consult.php')) {
+        wp_enqueue_script(
+            'niroumand-consult',
+            get_template_directory_uri() . '/assets/js/consult.js',
+            array(),
+            NIROUMAND_THEME_VERSION,
+            true
+        );
+    }
 
     if (class_exists('WooCommerce') && is_page_template('page-battery-finder.php')) {
         wp_enqueue_script(
@@ -608,7 +638,7 @@ function niroumand_enqueue_assets() {
         'dashboardUrl'     => esc_url_raw(niroumand_dashboard_url()),
         'ajaxUrl'          => esc_url_raw(admin_url('admin-ajax.php')),
         'otpNonce'         => wp_create_nonce('niroumand_otp'),
-        'isFront'          => is_front_page(),
+        'isFront'          => niroumand_is_homepage(),
         'isOrderReceived'  => $is_order_received,
         'isLoggedIn'       => is_user_logged_in(),
         'dashCount'        => niroumand_get_dashboard_order_count(),
@@ -633,6 +663,26 @@ function niroumand_enqueue_assets() {
     ));
 }
 add_action('wp_enqueue_scripts', 'niroumand_enqueue_assets');
+
+/**
+ * Keep the splash screen (`/`) lightweight: drop WooCommerce storefront CSS
+ * that is not used by the standalone splash markup.
+ */
+function niroumand_dequeue_splash_assets() {
+    if (!is_front_page()) {
+        return;
+    }
+    $handles = array(
+        'woocommerce-general', 'woocommerce-general-rtl',
+        'woocommerce-layout', 'woocommerce-layout-rtl',
+        'woocommerce-smallscreen', 'woocommerce-smallscreen-rtl',
+        'wc-blocks-style', 'wc-blocks-style-rtl',
+    );
+    foreach ($handles as $handle) {
+        wp_dequeue_style($handle);
+    }
+}
+add_action('wp_enqueue_scripts', 'niroumand_dequeue_splash_assets', 100);
 
 /**
  * Live WooCommerce Cart Count Fragment

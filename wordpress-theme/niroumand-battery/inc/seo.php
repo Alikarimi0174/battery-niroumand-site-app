@@ -16,8 +16,15 @@ function niroumand_seo_plugin_active() {
 }
 
 function niroumand_seo_description() {
-    if (is_front_page()) {
+    if (niroumand_is_homepage()) {
         return 'فروشگاه آنلاین باتری خودروی باتری نیرومند؛ خرید باتری سری L3 (۵۰ تا ۷۴ آمپر) با گارانتی رسمی ۱۲ تا ۱۸ ماه، انتخاب باتری بر اساس خودرو و پیگیری سفارش در داشبورد.';
+    }
+    if (is_front_page()) {
+        return 'باتری نیرومند | فروش آنلاین باتری خودرو، مشاوره تخصصی با کارشناس و ثبت گارانتی رسمی ۱۲ تا ۱۸ ماه.';
+    }
+    if (is_page('consult')) {
+        $phone = function_exists('niroumand_get_consult_phone') ? niroumand_get_consult_phone() : null;
+        return 'تماس با مشاور باتری نیرومند برای انتخاب آمپر مناسب خودرو، بررسی سازگاری باتری و پرسش درباره گارانتی' . ($phone ? ' — شماره تماس: ' . $phone['display'] : '') . '.';
     }
     if (is_singular()) {
         $ex = has_excerpt() ? wp_strip_all_tags(get_the_excerpt()) : wp_strip_all_tags(get_the_content());
@@ -39,18 +46,36 @@ function niroumand_seo_description() {
     return $title !== '' ? $title . ' — فروشگاه باتری نیرومند' : get_bloginfo('description');
 }
 
+/**
+ * The theme prints its own canonical for the front page (splash), the shop
+ * homepage (/home/) and the shop archive, so drop WordPress core's duplicate.
+ */
+add_action('template_redirect', function () {
+    if (niroumand_seo_plugin_active()) {
+        return;
+    }
+    if (is_front_page() || niroumand_is_homepage() || (function_exists('is_shop') && is_shop())) {
+        remove_action('wp_head', 'rel_canonical');
+    }
+});
+
 add_action('wp_head', function () {
     if (niroumand_seo_plugin_active()) {
         return;
     }
     $desc = niroumand_seo_description();
     $title = wp_get_document_title();
-    $url = home_url(add_query_arg(array(), '', $GLOBALS['wp']->request ? '/' . $GLOBALS['wp']->request . '/' : '/'));
+    $url = '';
     if (is_front_page()) {
         $url = home_url('/');
+    } elseif (niroumand_is_homepage()) {
+        $url = niroumand_home_url();
+    } elseif (function_exists('is_shop') && is_shop()) {
+        $shop_id = function_exists('wc_get_page_id') ? (int) wc_get_page_id('shop') : 0;
+        $url = $shop_id > 0 ? get_permalink($shop_id) : home_url('/shop/');
     }
     echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n";
-    if (is_front_page() || (function_exists('is_shop') && is_shop())) {
+    if ($url !== '') {
         echo '<link rel="canonical" href="' . esc_url($url) . '">' . "\n";
     }
     echo '<meta property="og:type" content="' . (is_singular('product') ? 'product' : 'website') . '">' . "\n";
@@ -67,8 +92,8 @@ add_action('wp_head', function () {
  * Breadcrumb trail: list of array(label, url|null).
  */
 function niroumand_get_breadcrumb_trail() {
-    $trail = array(array('خانه', home_url('/')));
-    if (is_front_page()) {
+    $trail = array(array('خانه', niroumand_home_url()));
+    if (is_front_page() || niroumand_is_homepage()) {
         return array(array('خانه', null));
     }
     if (function_exists('is_shop') && is_shop()) {

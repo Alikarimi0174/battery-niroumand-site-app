@@ -1,0 +1,565 @@
+/*
+ * Niroumand Battery — Splash Screen (v2.8.0)
+ * Standalone stylesheet loaded ONLY on the front page splash (`/`).
+ * Identity: phosphor green #39FF14 / accent #0A8518 / deep #064F11 on a dark,
+ * modern background; RTL; responsive video box + three route buttons;
+ * entrance motion is disabled under prefers-reduced-motion.
+ */
+
+@font-face {
+  font-family: "Sahel";
+  src: url("../fonts/sahel_bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sahel";
+  src: url("../fonts/sahel_black.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shabnam";
+  src: url("../fonts/shabnam.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shabnam";
+  src: url("../fonts/shabnam_bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --sp-phosphor: #39FF14;
+  --sp-accent: #0A8518;
+  --sp-deep: #064F11;
+  --sp-bg: #040906;
+  --sp-ink: #F4FFF1;
+  --sp-muted: #A9C4AE;
+  --sp-border: rgba(57, 255, 20, 0.24);
+  --sp-font: "Shabnam", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  --sp-head: "Sahel", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  --sp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  -webkit-text-size-adjust: 100%;
+}
+
+body.nb-splash-body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+  font-family: var(--sp-font);
+  font-size: 16px;
+  line-height: 1.8;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.nb-splash-body::before {
+  content: none;
+}
+
+.nb-splash {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.5vh, 24px);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    clamp(18px, 3.4vh, 36px)
+    clamp(16px, 4vw, 32px)
+    calc(clamp(14px, 2.6vh, 28px) + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(10, 133, 24, 0.16), transparent 62%),
+    linear-gradient(180deg, #040906 0%, #06130B 48%, #030805 100%);
+  color: var(--sp-ink);
+}
+
+body.nb-splash-body.admin-bar .nb-splash {
+  min-height: calc(100vh - 32px);
+  min-height: calc(100dvh - 32px);
+}
+@media (max-width: 782px) {
+  body.nb-splash-body.admin-bar .nb-splash {
+    min-height: calc(100vh - 46px);
+    min-height: calc(100dvh - 46px);
+  }
+}
+
+/* Ambient background: phosphor glows, faint grid and a slow aura */
+.nb-splash__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(56% 44% at 50% 40%, rgba(57, 255, 20, 0.15), transparent 70%),
+    radial-gradient(40% 34% at 92% 6%, rgba(10, 133, 24, 0.34), transparent 72%),
+    radial-gradient(44% 38% at 6% 96%, rgba(6, 79, 17, 0.55), transparent 74%);
+}
+
+.nb-splash__bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(57, 255, 20, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 255, 20, 0.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(62% 56% at 50% 44%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(62% 56% at 50% 44%, #000 0%, transparent 78%);
+}
+
+.nb-splash__bg::after {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  background:
+    radial-gradient(34% 34% at 32% 34%, rgba(57, 255, 20, 0.16), transparent 70%),
+    radial-gradient(30% 30% at 72% 68%, rgba(10, 133, 24, 0.22), transparent 72%);
+  filter: blur(10px);
+  animation: nbSplashAura 11s ease-in-out infinite alternate;
+}
+
+/* Brand row */
+.nb-splash__brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: nbSplashFadeDown 0.7s var(--sp-ease) both;
+}
+
+.nb-splash__logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #06280F;
+  box-shadow:
+    0 0 0 1px rgba(57, 255, 20, 0.4),
+    0 12px 28px -14px rgba(57, 255, 20, 0.65);
+}
+
+.nb-splash__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.nb-splash__brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.nb-splash__brand-name {
+  font-family: var(--sp-head);
+  font-weight: 900;
+  font-size: clamp(1.08rem, 2.6vw, 1.42rem);
+  color: #FFFFFF;
+  letter-spacing: 0.01em;
+}
+
+.nb-splash__brand-tag {
+  font-size: 0.78rem;
+  color: var(--sp-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Stage + video box */
+.nb-splash__main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2.8vh, 28px);
+  width: 100%;
+  max-width: 900px;
+}
+
+.nb-splash__stage {
+  width: 100%;
+  max-width: 900px;
+  animation: nbSplashStageIn 0.9s var(--sp-ease) 0.08s both;
+}
+
+.nb-splash__media {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(18px, 2.4vw, 28px);
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(135deg, #05230D 0%, #0A8518 46%, #39FF14 120%);
+  border: 1px solid rgba(57, 255, 20, 0.28);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 34px 90px -34px rgba(57, 255, 20, 0.38),
+    0 28px 70px -30px rgba(0, 0, 0, 0.92);
+}
+
+@supports not (aspect-ratio: 16 / 9) {
+  .nb-splash__media {
+    height: 0;
+    padding-bottom: 56.25%;
+  }
+}
+
+.nb-splash__video,
+.nb-splash__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Video (top layer). If it fails or is missing, JS adds .is-fallback to the
+   media box (and server marks it when the file is absent) so the animated
+   gradient fallback underneath becomes visible. */
+.nb-splash__video {
+  z-index: 1;
+  display: block;
+  object-fit: cover;
+  background: transparent;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.nb-splash__media.is-fallback .nb-splash__video {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Graceful gradient fallback (always behind the video) */
+.nb-splash__fallback {
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 16px);
+  overflow: hidden;
+  background:
+    radial-gradient(80% 92% at 22% 18%, rgba(57, 255, 20, 0.46), transparent 60%),
+    radial-gradient(62% 72% at 84% 80%, rgba(10, 133, 24, 0.9), transparent 66%),
+    linear-gradient(135deg, #031007 0%, #064F11 52%, #0A8518 100%);
+}
+
+.nb-splash__fallback::before {
+  content: "";
+  position: absolute;
+  inset: -32%;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    rgba(57, 255, 20, 0.26) 68deg,
+    transparent 138deg,
+    rgba(57, 255, 20, 0.16) 236deg,
+    transparent 318deg
+  );
+  filter: blur(10px);
+  animation: nbSplashSpin 18s linear infinite;
+}
+
+.nb-splash__fallback svg {
+  position: relative;
+  width: clamp(84px, 15vw, 148px);
+  height: auto;
+  color: rgba(244, 255, 241, 0.94);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45));
+  animation: nbSplashBattery 2.8s ease-in-out infinite;
+}
+
+.nb-splash__fallback-text {
+  position: relative;
+  font-family: var(--sp-head);
+  font-weight: 700;
+  font-size: clamp(0.82rem, 1.8vw, 1.05rem);
+  color: rgba(244, 255, 241, 0.92);
+  letter-spacing: 0.01em;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Subtle legibility overlay + corner chip */
+.nb-splash__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(3, 9, 6, 0.1) 0%, transparent 26%, transparent 66%, rgba(3, 9, 6, 0.44) 100%),
+    radial-gradient(124% 96% at 50% 50%, transparent 58%, rgba(2, 6, 4, 0.42) 100%);
+}
+
+.nb-splash__chip {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: clamp(10px, 1.8vw, 18px);
+  top: clamp(10px, 1.8vw, 18px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(57, 255, 20, 0.3);
+  background: rgba(4, 16, 8, 0.62);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #EAFBE6;
+  font-family: var(--sp-head);
+  font-weight: 700;
+  font-size: clamp(0.66rem, 1.2vw, 0.8rem);
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.nb-splash__chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sp-phosphor);
+  box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.2);
+}
+
+/* Action buttons */
+.nb-splash__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 16px);
+  width: 100%;
+  max-width: 900px;
+}
+
+.nb-splash .nb-splash__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--sp-border);
+  background: rgba(8, 26, 14, 0.74);
+  color: var(--sp-ink);
+  font-family: var(--sp-head);
+  font-weight: 700;
+  font-size: clamp(1rem, 1.4vw, 1.12rem);
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 0.22s var(--sp-ease),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.22s ease;
+  animation: nbSplashBtnIn 0.62s var(--sp-ease) both;
+}
+
+.nb-splash__btn:nth-child(1) { animation-delay: 0.24s; }
+.nb-splash__btn:nth-child(2) { animation-delay: 0.36s; }
+.nb-splash__btn:nth-child(3) { animation-delay: 0.48s; }
+
+.nb-splash .nb-splash__btn svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.nb-splash__btn-text {
+  white-space: nowrap;
+}
+
+.nb-splash .nb-splash__btn--primary {
+  background: linear-gradient(135deg, #39FF14 0%, #22DD10 52%, #0FA51A 100%);
+  border-color: rgba(57, 255, 20, 0.92);
+  color: #03150A;
+  box-shadow:
+    0 16px 38px -16px rgba(57, 255, 20, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.nb-splash .nb-splash__btn--primary:hover {
+  color: #021006;
+  transform: translateY(-2px);
+  box-shadow:
+    0 22px 46px -16px rgba(57, 255, 20, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.nb-splash .nb-splash__btn:not(.nb-splash__btn--primary):hover {
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  border-color: rgba(57, 255, 20, 0.72);
+  background: rgba(12, 44, 22, 0.92);
+  box-shadow: 0 16px 38px -20px rgba(57, 255, 20, 0.55);
+}
+
+.nb-splash .nb-splash__btn:active {
+  transform: scale(0.975);
+}
+
+.nb-splash .nb-splash__btn:focus-visible {
+  outline: 3px solid var(--sp-phosphor);
+  outline-offset: 3px;
+}
+
+/* Footer line */
+.nb-splash__footer {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: rgba(190, 214, 196, 0.76);
+  font-size: clamp(0.72rem, 1.2vw, 0.82rem);
+  text-align: center;
+  animation: nbSplashFadeIn 0.8s ease 0.56s both;
+}
+
+/* Mobile: stacked, full-width buttons */
+@media (max-width: 639px) {
+  .nb-splash {
+    justify-content: center;
+    gap: 14px;
+    padding-top: clamp(16px, 3vh, 30px);
+  }
+
+  .nb-splash__main {
+    gap: 18px;
+  }
+
+  .nb-splash__brand {
+    gap: 10px;
+  }
+
+  .nb-splash__logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .nb-splash__actions {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .nb-splash .nb-splash__btn {
+    min-height: 54px;
+    border-radius: 14px;
+    font-size: 1.02rem;
+  }
+
+  .nb-splash__chip {
+    padding: 5px 10px;
+  }
+
+  .nb-splash__footer {
+    margin-top: 2px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .nb-splash__actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .nb-splash__chip {
+    display: none;
+  }
+}
+
+/* Motion */
+@keyframes nbSplashFadeDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nbSplashFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nbSplashStageIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.965); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes nbSplashBtnIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nbSplashSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes nbSplashBattery {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.045); opacity: 1; }
+}
+@keyframes nbSplashAura {
+  from { opacity: 0.55; transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { opacity: 0.9; transform: translate3d(2%, 1%, 0) scale(1.08); }
+}
+
+/* Reduced motion: no CSS fade/slide entrance, no ambient/fallback animation */
+@media (prefers-reduced-motion: reduce) {
+  .nb-splash,
+  .nb-splash *,
+  .nb-splash *::before,
+  .nb-splash *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .nb-splash__btn,
+  .nb-splash__brand,
+  .nb-splash__stage,
+  .nb-splash__footer {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .nb-splash__btn:hover,
+  .nb-splash .nb-splash__btn:not(.nb-splash__btn--primary):hover,
+  .nb-splash .nb-splash__btn:active {
+    transform: none !important;
+  }
+}

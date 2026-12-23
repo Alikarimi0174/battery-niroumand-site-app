@@ -1,463 +1,132 @@
 <?php
 /**
- * Homepage Template — iShop-inspired phosphor-green/white identity for Niroumand Battery.
+ * Front Page — Full-screen Splash Screen (v2.8.0).
  *
- * Section order (structure first, animations layered on top):
- *  1) Hero Slider
- *  2) Quick battery categories (L3 circles) + service features strip
- *  3) Amazing Offers (green campaign banner + real countdown + product carousel)
- *  4) Premium product grid (iShop white cards)
- *  5) Promotional discount banners (1 large blue + 2 compact green/phosphor)
- *  6) Why drivers choose Niroumand (deep-blue service box, v2.5.0)
- *  7) Battery amperage calculator (existing component)
- *  8) Quick access + official notice
+ * Shown on every entry to `/` with NO auto-redirect: visitors choose one of
+ * three routes — «فروش آنلاین» (/home/), «تماس با مشاور» (/consult/) or
+ * «ثبت گارانتی» (/warranty/). Standalone document (no site header/footer) so
+ * the splash stays edge-to-edge; only assets/css/splash.css and
+ * assets/js/splash.js are enqueued for this template (see functions.php).
  *
  * @package niroumand-battery
  */
-get_header();
 
-$woo_active   = class_exists('WooCommerce');
-$shop_url     = $woo_active ? wc_get_page_permalink('shop') : home_url('/');
-$cart_url     = $woo_active ? wc_get_cart_url() : home_url('/');
-$advisor_page = get_page_by_path('quick-advisor');
-$advisor_url  = $advisor_page ? get_permalink($advisor_page) : home_url('/quick-advisor/');
-$dash_page    = get_page_by_path('dashboard');
-$dash_url     = $dash_page ? get_permalink($dash_page) : home_url('/dashboard/');
-
-$catalog_seed  = niroumand_get_l3_catalog();
-$live_products = niroumand_get_home_products(12);
-$offer_products = niroumand_get_offer_products($live_products);
-$carousel_products = array_reverse($live_products);
-$seed_offer = array_values(array_filter($catalog_seed, function ($item) {
-    return !empty($item['discount']) && (int) $item['discount'] > 0;
-}));
-$seed_carousel = array_reverse($catalog_seed);
-
-$products_by_ah = array();
-foreach ($live_products as $p) {
-    $p_ah = (int) get_post_meta($p->get_id(), '_nb_capacity_ah', true);
-    if ($p_ah > 0) {
-        $products_by_ah[$p_ah] = $p;
-    }
+if (!defined('ABSPATH')) {
+    exit;
 }
-$total_products = count($live_products) > 0 ? count($live_products) : count($catalog_seed);
-$img_base = niroumand_products_image_base();
-?>
 
-<!-- 1) Hero Slider -->
-<?php get_template_part('template-parts/home/hero-slider'); ?>
+$home_url     = niroumand_home_url();
+$consult_url  = niroumand_consult_url();
+$warranty_url = niroumand_warranty_url();
 
-<!-- 1.5) Vehicle battery finder band (v2.4.0) — hands off to /battery-finder/ -->
-<?php
-$finder_cars = niroumand_get_car_profiles();
-$finder_brands = array_values(array_unique(array_column($finder_cars, 'brand')));
-$finder_provinces = niroumand_get_ir_provinces();
-?>
-<section class="isp-section nb-home-finder" aria-labelledby="nb-home-finder-title">
-    <div class="pb-container">
-        <div class="pb-card nb-home-finder-card">
-            <div class="nb-home-finder-text">
-                <span class="isp-kicker">انتخاب باتری بر اساس خودرو</span>
-                <h2 id="nb-home-finder-title">باتری مناسب خودروی شما چیست؟</h2>
-                <p>سازنده و مدل خودرو را انتخاب کنید؛ ظرفیت پایهٔ تأییدشده و باتری سازگار در صفحه انتخاب خودرو نمایش داده می‌شود. استان و شهر، محل تحویل شماست.</p>
-            </div>
-            <form id="nbHomeFinder" class="nb-home-finder-form">
-                <div>
-                    <label for="nbHomeProvince">استان محل تحویل</label>
-                    <select id="nbHomeProvince" data-home-province>
-                        <option value="">انتخاب استان…</option>
-                        <?php foreach ($finder_provinces as $province) : ?>
-                            <option value="<?php echo esc_attr($province); ?>"><?php echo esc_html($province); ?></option>
-                        <?php endforeach; ?>
-                    </select>
+$base_uri   = get_template_directory_uri();
+$icon_uri   = $base_uri . '/assets/icons/';
+$brand_icon = $icon_uri . 'icon-512.png';
+
+$video_name   = 'Car_battery_replacement_animation_8a51092b.webm';
+$video_url    = $base_uri . '/assets/video/' . $video_name;
+$video_file   = get_template_directory() . '/assets/video/' . $video_name;
+$video_exists = is_readable($video_file);
+?><!DOCTYPE html>
+<html <?php language_attributes(); ?> dir="rtl">
+<head>
+    <meta charset="<?php bloginfo('charset'); ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#040906">
+    <meta name="color-scheme" content="dark">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="manifest" href="<?php echo esc_url(home_url('/manifest.webmanifest')); ?>">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo esc_url($icon_uri . 'favicon-32.png'); ?>">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url($icon_uri . 'apple-touch-icon.png'); ?>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="باتری نیرومند">
+    <?php wp_head(); ?>
+</head>
+<body <?php body_class('nb-splash-body'); ?>>
+<?php wp_body_open(); ?>
+<div class="nb-splash<?php echo $video_exists ? '' : ' is-fallback'; ?>" data-nb-splash>
+    <div class="nb-splash__bg" aria-hidden="true"></div>
+
+    <header class="nb-splash__brand">
+        <span class="nb-splash__logo">
+            <img src="<?php echo esc_url($brand_icon); ?>" alt="" width="48" height="48" decoding="async">
+        </span>
+        <span class="nb-splash__brand-text">
+            <strong class="nb-splash__brand-name">باتری نیرومند</strong>
+            <span class="nb-splash__brand-tag">اعتماد، قدرت، حرکت</span>
+        </span>
+    </header>
+
+    <main class="nb-splash__main" id="nb-splash-main">
+        <div class="nb-splash__stage" data-splash-stage>
+            <div class="nb-splash__media<?php echo $video_exists ? '' : ' is-fallback'; ?>" data-splash-media>
+                <div class="nb-splash__fallback" aria-hidden="true">
+                    <svg viewBox="0 0 120 120" fill="none" focusable="false" aria-hidden="true">
+                        <rect x="20" y="34" width="80" height="58" rx="13" stroke="currentColor" stroke-width="5"/>
+                        <rect x="42" y="23" width="16" height="11" rx="3" fill="currentColor"/>
+                        <rect x="62" y="23" width="16" height="11" rx="3" fill="currentColor"/>
+                        <path d="M65 43 45 67h14l-4 17 20-25H60l5-16Z" fill="#39FF14"/>
+                    </svg>
+                    <span class="nb-splash__fallback-text">باتری نیرومند • سری L3</span>
                 </div>
-                <div>
-                    <label for="nbHomeCity">شهر محل تحویل</label>
-                    <input type="text" id="nbHomeCity" data-home-city placeholder="نام شهر">
-                </div>
-                <div>
-                    <label for="nbHomeBrand">سازنده خودرو</label>
-                    <select id="nbHomeBrand" data-home-brand>
-                        <option value="">انتخاب سازنده…</option>
-                        <?php foreach ($finder_brands as $brand) : ?>
-                            <option value="<?php echo esc_attr($brand); ?>"><?php echo esc_html($brand); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div>
-                    <label for="nbHomeModel">مدل خودرو</label>
-                    <select id="nbHomeModel" data-home-model>
-                        <option value="">انتخاب مدل…</option>
-                        <?php foreach ($finder_cars as $car) : ?>
-                            <option value="<?php echo esc_attr($car['id']); ?>" data-brand="<?php echo esc_attr($car['brand']); ?>" hidden disabled><?php echo esc_html($car['model']); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <button type="submit" class="pb-pill-btn phosphor pb-spring">مشاهده باتری سازگار</button>
-                <p class="nb-home-finder-hint" data-home-hint aria-live="polite"></p>
-            </form>
-        </div>
-    </div>
-</section>
 
-<!-- 2) Quick battery categories + features -->
-<section class="isp-section isp-cats" aria-labelledby="isp-cats-title">
-    <div class="pb-container">
-        <?php
-        get_template_part('template-parts/home/section-header', null, array(
-            'kicker'     => 'دسته‌بندی سریع',
-            'title'      => 'دسته‌بندی‌های محبوب باتری',
-            'subtitle'   => 'سری کامل L3 شرکت باتری نیرومند از ۵۰ تا ۷۴ آمپر؛ مدل مناسب خودروی خود را انتخاب کنید.',
-            'link_url'   => $shop_url,
-            'link_label' => 'مشاهده همه محصولات',
-            'heading_id' => 'isp-cats-title',
-        ));
-        ?>
+                <?php if ($video_exists) : ?>
+                    <video
+                        class="nb-splash__video"
+                        data-splash-video
+                        autoplay
+                        muted
+                        loop
+                        playsinline
+                        preload="auto"
+                        aria-hidden="true"
+                        tabindex="-1"
+                        disablepictureinpicture
+                    >
+                        <source src="<?php echo esc_url($video_url); ?>" type="video/webm">
+                    </video>
+                <?php endif; ?>
 
-        <div class="isp-cat-circles" data-reveal>
-            <a class="isp-cat-circle" href="<?php echo esc_url($shop_url); ?>">
-                <span class="isp-cat-circle-img is-all" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="34" height="34" focusable="false">
-                        <rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/>
-                        <rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" opacity=".55"/>
-                        <rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="currentColor" opacity=".55"/>
-                        <rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/>
-                    </svg>
+                <div class="nb-splash__overlay" aria-hidden="true"></div>
+                <span class="nb-splash__chip" aria-hidden="true">
+                    <span class="nb-splash__chip-dot"></span>
+                    سری L3 • گارانتی رسمی ۱۲ تا ۱۸ ماه
                 </span>
-                <span class="isp-cat-circle-label">همه محصولات</span>
-                <span class="isp-cat-circle-meta"><?php echo esc_html(niroumand_fa_digits($total_products) . ' مدل باتری'); ?></span>
-            </a>
-
-            <?php foreach ($catalog_seed as $item) :
-                $ah       = (int) $item['ah'];
-                $cat_link = $shop_url;
-                if ($woo_active) {
-                    $term = get_term_by('slug', $item['slug'], 'product_cat');
-                    if ($term && !is_wp_error($term)) {
-                        $term_url = get_term_link($term);
-                        if (!is_wp_error($term_url)) {
-                            $cat_link = $term_url;
-                        }
-                    }
-                }
-                $meta_text = 'سری L3';
-                if (isset($products_by_ah[$ah]) && $products_by_ah[$ah] instanceof WC_Product) {
-                    $live_p = $products_by_ah[$ah];
-                    $qty    = $live_p->get_stock_quantity();
-                    if ($live_p->is_in_stock()) {
-                        $meta_text = (null !== $qty && $qty > 0)
-                            ? niroumand_fa_digits($qty) . ' عدد موجود'
-                            : 'موجود در انبار';
-                    } else {
-                        $meta_text = 'ناموجود';
-                    }
-                }
-                ?>
-                <a class="isp-cat-circle" href="<?php echo esc_url($cat_link); ?>">
-                    <span class="isp-cat-circle-img" aria-hidden="true">
-                        <img src="<?php echo esc_url($img_base . 'l3-' . $ah . '.svg'); ?>" alt="" width="600" height="600" loading="lazy" decoding="async">
-                    </span>
-                    <span class="isp-cat-circle-label"><?php echo esc_html($item['cat_label']); ?></span>
-                    <span class="isp-cat-circle-meta"><?php echo esc_html($meta_text); ?></span>
-                </a>
-            <?php endforeach; ?>
-        </div>
-
-        <ul class="isp-features" aria-label="مزایای خرید از باتری نیرومند">
-            <li class="isp-feature">
-                <span class="isp-feature-ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
-                        <path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="m9 12 2.2 2.2L15.2 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-                <span class="isp-feature-text">
-                    <strong>ضمانت اصالت و گارانتی رسمی</strong>
-                    <span>۱۲ تا ۱۸ ماه گارانتی شرکت باتری نیرومند</span>
-                </span>
-            </li>
-            <li class="isp-feature">
-                <span class="isp-feature-ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
-                        <path d="M3 6.5h10.5v9.5H3zM13.5 9.5H17l3 3V16h-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        <circle cx="7" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <circle cx="16.5" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                    </svg>
-                </span>
-                <span class="isp-feature-text">
-                    <strong>ارسال سریع به سراسر ایران</strong>
-                    <span>تحویل مطمئن با بسته‌بندی ایمن و تست سلامت</span>
-                </span>
-            </li>
-            <li class="isp-feature">
-                <span class="isp-feature-ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
-                        <path d="M5 13v-1a7 7 0 0 1 14 0v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <rect x="3.5" y="12.5" width="4" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <rect x="16.5" y="12.5" width="4" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <path d="M18.5 18.5c0 1.6-1.6 2.5-4.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </span>
-                <span class="isp-feature-text">
-                    <strong>مشاوره تخصصی رایگان</strong>
-                    <span>انتخاب آمپر دقیق باتری متناسب با خودروی شما</span>
-                </span>
-            </li>
-            <li class="isp-feature">
-                <span class="isp-feature-ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
-                        <rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <path d="M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <path d="M7 14.5h3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                    </svg>
-                </span>
-                <span class="isp-feature-text">
-                    <strong>پرداخت امن و مطمئن</strong>
-                    <span>خرید آنلاین از فروشگاه رسمی ووکامرس نیرومند</span>
-                </span>
-            </li>
-        </ul>
-    </div>
-</section>
-
-<!-- 3) Amazing Offers -->
-<?php
-get_template_part('template-parts/home/amazing-offers', null, array(
-    'products' => $offer_products,
-    'seeds'    => empty($offer_products) ? $seed_offer : array(),
-));
-?>
-
-<!-- 4) Premium product grid -->
-<section class="isp-section isp-products" id="products" aria-labelledby="isp-products-title">
-    <div class="pb-container">
-        <?php
-        get_template_part('template-parts/home/section-header', null, array(
-            'kicker'     => 'فروشگاه نیرومند',
-            'title'      => 'محصولات منتخب سری L3',
-            'subtitle'   => 'باتری‌های سیلد کلسیمی با کیفیت کارخانه‌ای، قیمت شفاف و گارانتی رسمی؛ مناسب برای خودروهای ایرانی و وارداتی.',
-            'link_url'   => $shop_url,
-            'link_label' => 'مشاهده همه محصولات',
-            'heading_id' => 'isp-products-title',
-        ));
-        ?>
-        <div class="isp-product-grid" data-reveal-group>
-            <?php
-            if (!empty($live_products)) {
-                foreach ($live_products as $wc_prod) {
-                    get_template_part('template-parts/product-card', null, array('product' => $wc_prod));
-                }
-            } else {
-                foreach ($catalog_seed as $seed_item) {
-                    get_template_part('template-parts/product-card', null, array('seed' => $seed_item));
-                }
-            }
-            ?>
-        </div>
-    </div>
-</section>
-
-<!-- 5) Promotional discount banners -->
-<?php get_template_part('template-parts/home/promo-grid'); ?>
-
-<!-- 6) Why drivers choose Niroumand (replaces best-sellers carousel, v2.5.0) -->
-<?php get_template_part('template-parts/home/why-choose'); ?>
-
-<!-- 6.5) Batteries by vehicle origin + brand (v2.4.0) -->
-<?php
-$iranian_brands = array('سایپا', 'ایران‌خودرو', 'زامیاد');
-$foreign_brands = array('رنو', 'کرمان موتور', 'مدیران خودرو', 'بهمن موتور');
-$finder_cars_all = niroumand_get_car_profiles();
-$iranian_cars = array_values(array_filter($finder_cars_all, function ($c) use ($iranian_brands) { return in_array($c['brand'], $iranian_brands, true); }));
-$foreign_cars = array_values(array_filter($finder_cars_all, function ($c) use ($foreign_brands) { return in_array($c['brand'], $foreign_brands, true); }));
-?>
-<section class="isp-section nb-home-vehicles" aria-labelledby="nb-home-vehicles-title">
-    <div class="pb-container">
-        <?php
-        get_template_part('template-parts/home/section-header', null, array(
-            'kicker' => 'انتخاب بر اساس خودرو',
-            'title' => 'باتری مناسب خودروهای داخلی و خارجی',
-            'subtitle' => 'مدل خودرو را انتخاب کنید تا ظرفیت پایهٔ تأییدشده و محصول سازگار نمایش داده شود.',
-            'link_url' => home_url('/battery-finder/'),
-            'link_label' => 'انتخاب باتری بر اساس خودرو',
-            'heading_id' => 'nb-home-vehicles-title',
-        ));
-        ?>
-        <div class="nb-vehicle-groups" data-reveal-group>
-            <div class="pb-card nb-vehicle-group">
-                <h3>خودروهای داخلی</h3>
-                <ul>
-                    <?php foreach ($iranian_cars as $car) : ?>
-                        <li><a href="<?php echo esc_url(home_url('/battery-finder/?car=' . $car['id'])); ?>"><?php echo esc_html($car['brand'] . ' — ' . $car['model']); ?></a></li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-            <div class="pb-card nb-vehicle-group">
-                <h3>خودروهای خارجی</h3>
-                <ul>
-                    <?php foreach ($foreign_cars as $car) : ?>
-                        <li><a href="<?php echo esc_url(home_url('/battery-finder/?car=' . $car['id'])); ?>"><?php echo esc_html($car['brand'] . ' — ' . $car['model']); ?></a></li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-            <div class="pb-card nb-vehicle-group nb-brand-band">
-                <h3>برند باتری نیرومند</h3>
-                <p>سری L3 سیلد کلسیمی در ظرفیت‌های ۵۰ تا ۷۴ آمپر با گارانتی رسمی ۱۲ تا ۱۸ ماه.</p>
-                <a href="<?php echo esc_url(home_url('/brands/')); ?>" class="pb-pill-btn phosphor pb-spring">مشاهده برندها و محصولات</a>
             </div>
         </div>
-    </div>
-</section>
 
-<!-- 7) Battery amperage calculator -->
-<section class="isp-section isp-calculator-band" aria-label="محاسبه‌گر آمپر باتری">
-    <div class="pb-container">
-        <?php get_template_part('template-parts/calculator'); ?>
-    </div>
-</section>
-
-<!-- 8) Quick access + official notice -->
-<section class="isp-section isp-quick" aria-labelledby="isp-quick-title">
-    <div class="pb-container">
-        <?php
-        get_template_part('template-parts/home/section-header', null, array(
-            'kicker'     => 'دسترسی آسان',
-            'title'      => 'دسترسی سریع',
-            'heading_id' => 'isp-quick-title',
-        ));
-        ?>
-        <div class="isp-quick-grid" data-reveal-group>
-            <a href="<?php echo esc_url($advisor_url); ?>" class="isp-quick-card">
-                <span class="isp-quick-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
-                        <path d="M4 5.5h16v11H9l-4 3v-3H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M8.5 9.5h7M8.5 12.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </span>
-                <span class="isp-quick-text">
-                    <strong class="isp-quick-title">مشاوره سریع</strong>
-                    <span class="isp-quick-sub">انتخاب هوشمند آمپر باتری</span>
-                </span>
-            </a>
-
-            <a href="#pb-battery-calculator" class="isp-quick-card">
-                <span class="isp-quick-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
-                        <rect x="5" y="3" width="14" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <path d="M8.5 7.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        <path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                    </svg>
-                </span>
-                <span class="isp-quick-text">
-                    <strong class="isp-quick-title">محاسبه‌گر آمپر خودرو</strong>
-                    <span class="isp-quick-sub">یافتن باتری بر اساس مدل خودرو</span>
-                </span>
-            </a>
-
-            <a href="<?php echo esc_url($cart_url); ?>" class="isp-quick-card">
-                <span class="isp-quick-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
-                        <path d="M3 4h2.2l2.2 10.5h9.8L19.5 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="9" cy="19" r="1.5" fill="currentColor"/>
-                        <circle cx="16.5" cy="19" r="1.5" fill="currentColor"/>
-                    </svg>
-                </span>
-                <span class="isp-quick-text">
-                    <strong class="isp-quick-title">سبد خرید</strong>
-                    <span class="isp-quick-sub">تسویه حساب و ثبت سفارش</span>
-                </span>
-            </a>
-
-            <a href="<?php echo esc_url($dash_url); ?>" class="isp-quick-card">
-                <span class="isp-quick-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
-                        <rect x="3.5" y="3.5" width="7.5" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <rect x="13" y="3.5" width="7.5" height="5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <rect x="13" y="10.5" width="7.5" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                        <rect x="3.5" y="14" width="7.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                    </svg>
-                </span>
-                <span class="isp-quick-text">
-                    <strong class="isp-quick-title">داشبورد <?php echo niroumand_get_dash_badge_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></strong>
-                    <span class="isp-quick-sub">پیگیری سفارش و وضعیت ارسال</span>
-                </span>
-            </a>
-        </div>
-
-        <div class="isp-notice" data-reveal>
-            <span class="isp-notice-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
-                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                    <path d="M12 10.5V17M12 7.2v.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <nav class="nb-splash__actions" aria-label="انتخاب مسیر ورود به باتری نیرومند">
+            <a class="nb-splash__btn nb-splash__btn--primary" href="<?php echo esc_url($home_url); ?>" aria-label="فروش آنلاین — ورود به فروشگاه اینترنتی باتری نیرومند">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                    <path d="M3.5 4.5h2.2l2.1 10.4h9.7l1.9-7.4H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="9.5" cy="19" r="1.5" fill="currentColor"/>
+                    <circle cx="16.5" cy="19" r="1.5" fill="currentColor"/>
                 </svg>
-            </span>
-            <div class="isp-notice-body">
-                <strong>اطلاعیه رسمی شرکت باتری نیرومند</strong>
-                <p>
-                    تمامی سفارش‌های آنلاین در <bdi dir="ltr"><?php echo esc_html(wp_parse_url(home_url('/'), PHP_URL_HOST)); ?></bdi> با گارانتی کامل، تاریخ تولید به‌روز و تست دینام رایگان در شعب گنبد و کلاله تحویل می‌گردند.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
+                <span class="nb-splash__btn-text">فروش آنلاین</span>
+            </a>
 
-<!-- 9) Latest articles + selected FAQ (v2.4.0) -->
-<?php
-$latest_posts = get_posts(array('post_type' => 'post', 'posts_per_page' => 3, 'post_status' => 'publish', 'ignore_sticky_posts' => true));
-if (!empty($latest_posts)) :
-    ?>
-    <section class="isp-section nb-home-articles" aria-labelledby="nb-home-articles-title">
-        <div class="pb-container">
-            <?php
-            get_template_part('template-parts/home/section-header', null, array(
-                'kicker' => 'مجله باتری نیرومند',
-                'title' => 'آموزش و راهنمای خرید باتری',
-                'link_url' => home_url('/blog/'),
-                'link_label' => 'مشاهده همه مقالات',
-                'heading_id' => 'nb-home-articles-title',
-            ));
-            ?>
-            <div class="isp-product-grid isp-product-grid--archive" data-reveal-group>
-                <?php foreach ($latest_posts as $lp) : ?>
-                    <article class="pb-card isp-article-card">
-                        <span class="isp-kicker">مقاله آموزشی</span>
-                        <h3 class="isp-article-title"><a href="<?php echo esc_url(get_permalink($lp)); ?>"><?php echo esc_html(get_the_title($lp)); ?></a></h3>
-                        <div class="isp-article-excerpt"><?php echo esc_html(wp_trim_words(get_the_excerpt($lp), 22, '…')); ?></div>
-                        <a class="isp-article-more" href="<?php echo esc_url(get_permalink($lp)); ?>"><span>ادامه مطلب</span></a>
-                    </article>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </section>
-<?php endif; ?>
+            <a class="nb-splash__btn" href="<?php echo esc_url($consult_url); ?>" aria-label="تماس با مشاور — مشاهده شماره تماس مشاوره تخصصی">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                    <path d="M6.3 3.8h3l1.5 3.8-2 1.4a11.6 11.6 0 0 0 5.7 5.7l1.4-2 3.8 1.5v3a2 2 0 0 1-2.2 2A15.7 15.7 0 0 1 4.3 6a2 2 0 0 1 2-2.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                    <path d="M14.5 4.2a6.3 6.3 0 0 1 5.3 5.3M14.2 7.6a2.9 2.9 0 0 1 2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+                <span class="nb-splash__btn-text">تماس با مشاور</span>
+            </a>
 
-<section class="isp-section nb-home-faq" aria-labelledby="nb-home-faq-title">
-    <div class="pb-container">
-        <?php
-        get_template_part('template-parts/home/section-header', null, array(
-            'kicker' => 'پرسش‌های پرتکرار',
-            'title' => 'سوالات متداول خریداران',
-            'link_url' => home_url('/faq/'),
-            'link_label' => 'مشاهده همه سوالات',
-            'heading_id' => 'nb-home-faq-title',
-        ));
-        ?>
-        <div class="pb-card nb-faq-group" data-reveal>
-            <details class="nb-faq-item">
-                <summary>چطور باتری سازگار با خودرویم را انتخاب کنم؟</summary>
-                <p>از بخش انتخاب باتری بر اساس خودرو، سازنده و مدل را انتخاب کنید تا ظرفیت پایهٔ تأییدشده نمایش داده شود؛ سپس محصول سازگار را در فروشگاه ببینید.</p>
-            </details>
-            <details class="nb-faq-item">
-                <summary>مدت گارانتی محصولات چقدر است؟</summary>
-                <p>مدت گارانتی هر محصول در صفحه همان محصول و جدول صفحه گارانتی درج شده است؛ محصولات فعلی سری L3 بین ۱۲ تا ۱۸ ماه گارانتی رسمی دارند.</p>
-            </details>
-            <details class="nb-faq-item">
-                <summary>وضعیت سفارش را چطور پیگیری کنم؟</summary>
-                <p>در داشبورد سفارش‌ها، مراحل ثبت، پردازش، ارسال و تحویل هر سفارش نمایش داده می‌شود.</p>
-            </details>
-        </div>
-    </div>
-</section>
+            <a class="nb-splash__btn" href="<?php echo esc_url($warranty_url); ?>" aria-label="ثبت گارانتی — ورود به صفحه گارانتی و پشتیبانی">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                    <path d="M12 3.2 19 6v5.2c0 4.5-2.9 8.2-7 9.9-4.1-1.7-7-5.4-7-9.9V6l7-2.8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                    <path d="m8.9 12 2.1 2.1 4.2-4.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="nb-splash__btn-text">ثبت گارانتی</span>
+            </a>
+        </nav>
+    </main>
 
-<?php
-get_footer();
+    <p class="nb-splash__footer">شرکت باتری نیرومند — فروش آنلاین، مشاوره تخصصی و پشتیبانی گارانتی</p>
+</div>
+<?php wp_footer(); ?>
+</body>
+</html>

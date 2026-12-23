@@ -23,7 +23,7 @@ $logo_url     = get_template_directory_uri() . '/assets/images/img_brand_logo.pn
     <div class="pb-container">
         <div class="pb-footer-grid isp-footer-grid">
             <div class="isp-footer-col isp-footer-about">
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="isp-footer-brand">
+                <a href="<?php echo esc_url(niroumand_home_url()); ?>" class="isp-footer-brand">
                     <span class="isp-brand-logo">
                         <img src="<?php echo esc_url($logo_url); ?>" alt="لوگوی شرکت باتری نیرومند" width="52" height="52" loading="lazy">
                     </span>
@@ -59,7 +59,7 @@ $logo_url     = get_template_directory_uri() . '/assets/images/img_brand_logo.pn
                     <li><a href="<?php echo esc_url($shop_url); ?>">فروشگاه و محصولات L3</a></li>
                     <li><a href="<?php echo esc_url($advisor_url); ?>">مشاوره سریع و محاسبه‌گر آمپر</a></li>
                     <li><a href="<?php echo esc_url($dash_url); ?>">داشبورد سفارش‌ها و انبار</a></li>
-                    <li><a href="<?php echo esc_url(home_url('/#amazing-offers')); ?>">پیشنهاد شگفت‌انگیز هفته</a></li>
+                    <li><a href="<?php echo esc_url(niroumand_home_url() . '#amazing-offers'); ?>">پیشنهاد شگفت‌انگیز هفته</a></li>
                     <li><a href="<?php echo esc_url(home_url('/special-offers/')); ?>">پیشنهادهای ویژه</a></li>
                     <li><a href="<?php echo esc_url(home_url('/battery-finder/')); ?>">انتخاب باتری بر اساس خودرو</a></li>
                     <li><a href="<?php echo esc_url(home_url('/faq/')); ?>">سوالات متداول</a></li>

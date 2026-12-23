@@ -4,7 +4,7 @@ Theme URI: https://www.niroumand.ir
 Author: شرکت باتری نیرومند
 Author URI: https://www.niroumand.ir
 Description: قالب اختصاصی راست‌به‌چپ (RTL) وردپرس و ووکامرس برای شرکت باتری نیرومند — هویت بصری سبز فسفری و سفید با الهام از iShop؛ اسلایدر Hero، کارت محصول لوکس، پیشنهاد شگفت‌انگیز با تایمر واقعی، بنرهای تبلیغاتی، کاروسل محصولات، محاسبه‌گر آمپر باتری، مشاوره سریع، داشبورد مدیریت و PWA.
-Version: 2.7.1
+Version: 2.8.0
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -6116,3 +6116,239 @@ section[id], div[id="pb-battery-calculator"] {
   scroll-margin-top: calc(var(--nb-header-h, 130px) + 14px);
 }
 html { scroll-padding-top: calc(var(--nb-header-h, 130px) + 14px); }
+
+/* ==========================================================================
+   23. v2.8.0 - Consult page «تماس با مشاور» (/consult/)
+   Phone number config lives in inc/contact-config.php (single source of truth)
+   ========================================================================== */
+.nb-consult-section { padding-bottom: 56px; }
+.nb-consult {
+  max-width: 820px;
+  margin-inline: auto;
+  display: grid;
+  gap: 18px;
+}
+.nb-consult .nb-breadcrumbs { margin-bottom: 0; }
+.nb-consult .nb-back-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--pb-border-strong, var(--pb-border));
+  border-radius: 999px;
+  background: var(--pb-surface);
+  color: var(--pb-text);
+  font-family: var(--pb-head-font);
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  text-decoration: none;
+  box-shadow: var(--pb-shadow);
+  transition: border-color 0.2s var(--pb-ease), color 0.2s var(--pb-ease), transform 0.2s var(--pb-ease), background-color 0.2s var(--pb-ease);
+}
+.nb-consult .nb-back-link svg { flex: none; transition: transform 0.2s var(--pb-ease); }
+.nb-consult .nb-back-link:hover {
+  border-color: var(--pb-accent);
+  color: var(--pb-accent-text);
+  transform: translateX(-2px);
+}
+.nb-consult .nb-back-link:hover svg { transform: translateX(3px); }
+.nb-consult .nb-back-link:active { transform: scale(0.97); }
+.nb-consult .nb-back-link:focus-visible {
+  outline: 3px solid var(--pb-accent);
+  outline-offset: 3px;
+}
+.nb-consult-head { margin-bottom: 0; text-align: center; }
+.nb-consult-head p { margin-inline: auto; margin-bottom: 0; }
+.nb-consult-head .pb-section-title {
+  font-size: clamp(1.65rem, 4.6vw, 2.35rem);
+  margin: 8px 0 10px;
+}
+
+.nb-consult-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 46px) clamp(16px, 4vw, 36px);
+  border-radius: clamp(22px, 3vw, 30px);
+  border: 1px solid rgba(57, 255, 20, 0.3);
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgba(57, 255, 20, 0.2), transparent 58%),
+    linear-gradient(155deg, #04170A 0%, #06330F 54%, #0A8518 145%);
+  color: #FFFFFF;
+  text-align: center;
+  box-shadow:
+    0 28px 70px -34px rgba(6, 79, 17, 0.65),
+    0 18px 44px -30px rgba(10, 9, 18, 0.35);
+}
+.nb-consult-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(57, 255, 20, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57, 255, 20, 0.07) 1px, transparent 1px);
+  background-size: 38px 38px;
+  -webkit-mask-image: radial-gradient(70% 80% at 50% 30%, #000, transparent 78%);
+  mask-image: radial-gradient(70% 80% at 50% 30%, #000, transparent 78%);
+}
+.nb-consult-label {
+  margin: 0 0 8px;
+  color: #B9F7B0;
+  font-family: var(--pb-head-font);
+  font-weight: 700;
+  font-size: clamp(0.95rem, 2vw, 1.08rem);
+  letter-spacing: 0.01em;
+}
+.nb-consult .nb-consult-phone {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: "Vazir Code", "Sahel", "Shabnam", Tahoma, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 8vw, 4.5rem);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+  transition: color 0.2s var(--pb-ease), text-shadow 0.2s var(--pb-ease);
+}
+.nb-consult .nb-consult-phone:hover {
+  color: var(--pb-phosphor);
+  text-shadow: 0 10px 36px rgba(57, 255, 20, 0.45);
+}
+.nb-consult .nb-consult-phone:focus-visible {
+  outline: 3px solid var(--pb-phosphor);
+  outline-offset: 6px;
+  border-radius: 10px;
+}
+
+.nb-consult-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(18px, 3.4vw, 28px);
+}
+.nb-consult .nb-consult-call,
+.nb-consult .nb-consult-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-family: var(--pb-head-font);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.4;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s var(--pb-ease), background-color 0.2s var(--pb-ease), color 0.2s var(--pb-ease), border-color 0.2s var(--pb-ease), box-shadow 0.2s var(--pb-ease);
+}
+.nb-consult .nb-consult-call {
+  background: var(--pb-phosphor);
+  border: 1px solid rgba(57, 255, 20, 0.95);
+  color: #04150A;
+  box-shadow: 0 14px 32px -14px rgba(57, 255, 20, 0.65);
+}
+.nb-consult .nb-consult-call:hover {
+  color: #020D05;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px -14px rgba(57, 255, 20, 0.8);
+}
+.nb-consult .nb-consult-copy {
+  background: rgba(4, 20, 10, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #FFFFFF;
+}
+.nb-consult .nb-consult-copy:hover {
+  background: rgba(57, 255, 20, 0.14);
+  border-color: rgba(57, 255, 20, 0.7);
+  transform: translateY(-2px);
+}
+.nb-consult .nb-consult-call:active,
+.nb-consult .nb-consult-copy:active { transform: scale(0.97); }
+.nb-consult .nb-consult-call:focus-visible,
+.nb-consult .nb-consult-copy:focus-visible {
+  outline: 3px solid var(--pb-phosphor);
+  outline-offset: 3px;
+}
+.nb-consult-copy svg, .nb-consult-call svg { flex: none; }
+
+.nb-consult-status {
+  min-height: 1.7em;
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #D7EBD9;
+}
+.nb-consult-status.is-ok { color: #9BFF85; }
+.nb-consult-status.is-error { color: #FFB4B4; }
+.nb-consult-card .nb-consult-note {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 196, 0, 0.14);
+  border: 1px solid rgba(255, 196, 0, 0.4);
+  color: #FFE9A8;
+  font-size: 0.88rem;
+}
+
+.nb-consult-hint {
+  margin: 0;
+  color: var(--pb-muted);
+  font-size: 0.93rem;
+  text-align: center;
+}
+.nb-consult-hint a {
+  color: var(--pb-accent-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nb-consult-hint a:hover { color: var(--pb-accent); }
+.nb-consult-hint a:focus-visible { outline: 3px solid var(--pb-accent); outline-offset: 3px; border-radius: 6px; }
+
+.nb-consult-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+.nb-consult .nb-back-link--ghost {
+  justify-self: center;
+  min-height: 48px;
+  padding: 10px 24px;
+  background: transparent;
+  box-shadow: none;
+}
+.nb-consult .nb-back-link--ghost:hover { transform: translateY(-2px); }
+
+@media (max-width: 480px) {
+  .nb-consult-actions { flex-direction: column; align-items: stretch; }
+  .nb-consult .nb-consult-call,
+  .nb-consult .nb-consult-copy { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-consult .nb-back-link,
+  .nb-consult .nb-back-link svg,
+  .nb-consult .nb-consult-phone,
+  .nb-consult .nb-consult-call,
+  .nb-consult .nb-consult-copy { transition: none !important; }
+  .nb-consult .nb-back-link:hover,
+  .nb-consult .nb-back-link:hover svg,
+  .nb-consult .nb-consult-call:hover,
+  .nb-consult .nb-consult-copy:hover,
+  .nb-consult .nb-back-link--ghost:hover { transform: none !important; }
+}

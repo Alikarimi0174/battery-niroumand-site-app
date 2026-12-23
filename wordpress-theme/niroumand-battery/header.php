@@ -55,7 +55,7 @@ $icon_base    = get_template_directory_uri() . '/assets/icons/';
 <header class="isp-header" id="isp-header">
     <div class="isp-header-top">
         <div class="pb-container isp-header-top-inner">
-            <a href="<?php echo esc_url(home_url('/')); ?>" class="isp-brand" aria-label="صفحه اصلی باتری نیرومند">
+            <a href="<?php echo esc_url(niroumand_home_url()); ?>" class="isp-brand" aria-label="صفحه اصلی باتری نیرومند">
                 <span class="isp-brand-logo">
                     <img src="<?php echo esc_url($logo_url); ?>" alt="لوگوی شرکت باتری نیرومند" width="52" height="52">
                 </span>
@@ -154,7 +154,7 @@ $icon_base    = get_template_directory_uri() . '/assets/icons/';
             } else {
                 ?>
                 <ul class="isp-nav">
-                    <li class="<?php echo is_front_page() ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/')); ?>">خانه</a></li>
+                    <li class="<?php echo niroumand_is_homepage() ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url(niroumand_home_url()); ?>">خانه</a></li>
                     <li class="<?php echo ($woo_active && is_shop()) ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url($shop_url); ?>">فروشگاه</a></li>
                     <li class="<?php echo is_page('quick-advisor') ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url($advisor_url); ?>">مشاوره سریع</a></li>
                     <li class="<?php echo is_page('battery-finder') ? 'current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/battery-finder/')); ?>">انتخاب باتری خودرو</a></li>
@@ -181,4 +181,4 @@ $icon_base    = get_template_directory_uri() . '/assets/icons/';
     </nav>
 </header>
 
-<main class="<?php echo is_front_page() ? 'isp-main' : 'pb-container'; ?>" id="pb-main-content">
+<main class="<?php echo niroumand_is_homepage() ? 'isp-main' : 'pb-container'; ?>" id="pb-main-content">

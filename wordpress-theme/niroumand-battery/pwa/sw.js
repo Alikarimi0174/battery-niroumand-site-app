@@ -1,7 +1,7 @@
 /* Niroumand Battery PWA Service Worker */
 'use strict';
 
-const VERSION = 'nb-pwa-v2.7.1';
+const VERSION = 'nb-pwa-v2.8.0';
 const SHELL_CACHE = 'nb-shell-' + VERSION;
 const ASSET_CACHE = 'nb-assets-' + VERSION;
 const IMG_CACHE = 'nb-img-' + VERSION;
@@ -13,8 +13,11 @@ const PRECACHE_SHELL = [
   './',
   'manifest.webmanifest',
   THEME + '/style.css',
+  THEME + '/assets/css/splash.css',
   THEME + '/assets/js/theme.js',
   THEME + '/assets/js/calculator.js',
+  THEME + '/assets/js/splash.js',
+  THEME + '/assets/js/consult.js',
   THEME + '/assets/fonts/sahel.ttf',
   THEME + '/assets/fonts/sahel_bold.ttf',
   THEME + '/assets/fonts/sahel_black.ttf',

@@ -278,6 +278,7 @@ function niroumand_seed_info_pages() {
         array('special-offers', 'پیشنهادهای ویژه', 'page-special-offers.php', '<!-- پیشنهادهای ویژه -->'),
         array('about', 'درباره ما', 'page-about.php', '<!-- درباره ما -->'),
         array('contact', 'تماس با ما', 'page-contact.php', '<!-- تماس با ما -->'),
+        array('consult', 'تماس با مشاور', 'page-consult.php', '<!-- تماس با مشاور -->'),
     );
     foreach ($pages as $p) {
         list($slug, $title, $template, $content) = $p;
