@@ -4,7 +4,7 @@ Theme URI: https://www.niroumand.ir
 Author: شرکت باتری نیرومند
 Author URI: https://www.niroumand.ir
 Description: قالب اختصاصی راست‌به‌چپ (RTL) وردپرس و ووکامرس برای شرکت باتری نیرومند — هویت بصری سبز فسفری و سفید با الهام از iShop؛ اسلایدر Hero، کارت محصول لوکس، پیشنهاد شگفت‌انگیز با تایمر واقعی، بنرهای تبلیغاتی، کاروسل محصولات، محاسبه‌گر آمپر باتری، مشاوره سریع، داشبورد مدیریت و PWA.
-Version: 2.8.0
+Version: 2.9.0
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -6351,4 +6351,315 @@ html { scroll-padding-top: calc(var(--nb-header-h, 130px) + 14px); }
   .nb-consult .nb-consult-call:hover,
   .nb-consult .nb-consult-copy:hover,
   .nb-consult .nb-back-link--ghost:hover { transform: none !important; }
+}
+
+/* ==========================================================================
+   24. v2.9.0 — Amazing Offers above the vertical left slider,
+       car-based battery finder with residence/delivery location
+   ========================================================================== */
+.isp-amazing { padding-block: 22px 10px; }
+.nb-home-stage { padding-block: 10px 28px; }
+
+.nb-home-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 360px);
+  grid-template-areas: "main hero";
+  gap: 20px;
+  align-items: stretch;
+}
+.nb-home-stage-main { grid-area: main; min-width: 0; display: flex; }
+.nb-home-stage-hero { grid-area: hero; min-width: 0; display: flex; }
+
+.nb-home-finder-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: clamp(20px, 2vw, 28px);
+  border-radius: 24px;
+}
+.nb-home-finder-text h2 {
+  margin: 4px 0 8px;
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  line-height: 1.5;
+}
+.nb-home-finder-text p {
+  margin: 0;
+  color: var(--pb-muted);
+  max-width: 720px;
+  line-height: 1.95;
+  font-size: 0.9rem;
+}
+.nb-home-finder-form { display: flex; flex-direction: column; gap: 14px; }
+.nb-home-finder-fieldset {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--pb-border);
+  border-radius: 18px;
+  background: var(--pb-muted-surface);
+  min-width: 0;
+  align-self: stretch;
+}
+.nb-home-finder-fieldset legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
+  margin-inline-start: 4px;
+  font-family: var(--pb-head-font);
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--pb-text);
+}
+.nb-home-finder-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pb-accent);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.nb-home-finder-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.nb-home-finder-grid > div { min-width: 0; }
+.nb-home-finder-grid label {
+  display: block;
+  font-family: var(--pb-head-font);
+  font-weight: 800;
+  font-size: 0.84rem;
+  margin-bottom: 6px;
+}
+.nb-home-finder-grid select,
+.nb-home-finder-grid input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--pb-border);
+  border-radius: 12px;
+  background: var(--pb-surface);
+  color: var(--pb-ink);
+  font-family: inherit;
+}
+.nb-home-finder-grid select:focus-visible,
+.nb-home-finder-grid input:focus-visible {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: 2px;
+}
+.nb-home-finder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.nb-home-finder-actions .pb-pill-btn { min-height: 48px; padding-inline: 26px; }
+.nb-home-finder-delivery {
+  margin: 0;
+  color: var(--pb-accent-text);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.nb-home-finder-hint {
+  grid-column: auto;
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--pb-red-deep, #B42318);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.nb-home-finder-hint:empty { display: none; }
+.nb-home-finder-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--pb-muted);
+  font-size: 0.78rem;
+  line-height: 1.8;
+}
+.nb-home-finder-points li { position: relative; padding-inline-start: 16px; }
+.nb-home-finder-points li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pb-accent);
+}
+
+/* Vertical rectangular hero slider on the left side (desktop RTL) */
+.nb-home-stage-hero .isp-hero { padding: 0; width: 100%; height: 100%; }
+.nb-home-stage-hero .isp-hero > .pb-container {
+  padding-inline: 0;
+  max-width: none;
+  height: 100%;
+}
+.nb-home-stage-hero .isp-hero-shell {
+  height: 100%;
+  border-radius: 24px;
+  box-shadow: 0 28px 54px -34px rgb(6 79 17 / 0.55);
+}
+.nb-home-stage-hero .isp-hero-viewport,
+.nb-home-stage-hero .isp-hero-track { height: 100%; }
+.nb-home-stage-hero .isp-hero-slide {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  min-height: 520px;
+  height: 100%;
+  padding: 24px 22px 66px;
+  text-align: center;
+}
+.nb-home-stage-hero .isp-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  order: 2;
+  min-width: 0;
+}
+.nb-home-stage-hero .isp-hero-visual { order: 1; min-height: 0; height: auto; }
+.nb-home-stage-hero .isp-hero-visual img {
+  width: clamp(132px, 12vw, 170px);
+  filter: drop-shadow(0 24px 28px rgb(0 0 0 / 0.32));
+}
+.nb-home-stage-hero .isp-hero-ring {
+  width: 190px;
+  height: 190px;
+  margin: -102px 0 0 -95px;
+}
+.nb-home-stage-hero .isp-hero-ring.is-two {
+  width: 260px;
+  height: 260px;
+  margin: -138px 0 0 -130px;
+}
+.nb-home-stage-hero .isp-hero-label { font-size: 0.7rem; }
+.nb-home-stage-hero .isp-hero-title {
+  font-size: clamp(1.18rem, 1.55vw, 1.48rem);
+  line-height: 1.55;
+  margin: 10px 0 8px;
+}
+.nb-home-stage-hero .isp-hero-desc {
+  font-size: 0.8rem;
+  line-height: 1.85;
+  margin: 0 0 14px;
+  max-width: 280px;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.nb-home-stage-hero .isp-hero-cta {
+  height: 42px;
+  font-size: 0.8rem;
+  padding-inline: 18px 14px;
+}
+.nb-home-stage-hero .isp-hero-arrow {
+  top: auto;
+  bottom: 14px;
+  transform: none;
+  width: 34px;
+  height: 34px;
+}
+.nb-home-stage-hero .isp-hero-arrow:hover { transform: scale(1.06); }
+.nb-home-stage-hero .isp-hero-arrow.is-prev { inset-inline-start: 12px; }
+.nb-home-stage-hero .isp-hero-arrow.is-next { inset-inline-end: 12px; }
+.nb-home-stage-hero .isp-hero-bar { bottom: 17px; gap: 8px; }
+.nb-home-stage-hero .isp-hero-dot { width: 7px; height: 7px; }
+.nb-home-stage-hero .isp-hero-dot.is-active { width: 22px; }
+.nb-home-stage-hero .isp-hero-pause { width: 26px; height: 26px; }
+
+/* Calculator delivery location (full calculator, v2.9.0) */
+.pb-calc-delivery {
+  margin: 12px 0 16px;
+  padding: 14px;
+  border: 1px solid var(--pb-border);
+  border-radius: 16px;
+  background: var(--pb-muted-surface);
+}
+.pb-calc-delivery-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+.pb-calc-delivery-title {
+  font-family: var(--pb-head-font);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.pb-calc-delivery-sub {
+  color: var(--pb-muted);
+  font-size: 0.78rem;
+}
+.pb-calc-delivery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pb-calc-delivery-grid label {
+  display: block;
+  font-family: var(--pb-head-font);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.pb-calc-delivery-grid .pb-input,
+.pb-calc-delivery-grid .pb-select { min-height: 44px; }
+.pb-calc-delivery-note {
+  margin: 8px 0 0;
+  color: var(--pb-accent-text);
+  font-size: 0.82rem;
+  min-height: 1.3em;
+}
+
+@media (max-width: 1024px) {
+  .nb-home-stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "hero" "main";
+    gap: 18px;
+  }
+  .nb-home-stage-hero {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+  .nb-home-stage-hero .isp-hero-slide { min-height: 470px; }
+  .nb-home-stage-hero .isp-hero-visual img { width: 148px; }
+}
+
+@media (max-width: 640px) {
+  .isp-amazing { padding-block: 14px 6px; }
+  .nb-home-stage { padding-block: 8px 22px; }
+  .nb-home-finder-card { padding: 16px; border-radius: 20px; gap: 14px; }
+  .nb-home-finder-grid { grid-template-columns: 1fr; }
+  .nb-home-finder-fieldset { padding: 12px; }
+  .nb-home-finder-actions .pb-pill-btn { width: 100%; justify-content: center; }
+  .nb-home-finder-points { flex-direction: column; gap: 4px; }
+  .pb-calc-delivery { padding: 12px; }
+  .pb-calc-delivery-grid { grid-template-columns: 1fr; }
+  .nb-home-stage-hero .isp-hero-slide { min-height: 440px; padding: 20px 18px 62px; }
+  .nb-home-stage-hero .isp-hero-visual img { width: 132px; }
+  .nb-home-stage-hero .isp-hero-title { font-size: 1.22rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-home-stage-hero .isp-hero-arrow:hover { transform: none; }
 }

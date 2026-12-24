@@ -92,7 +92,7 @@ $video_exists = is_readable($video_file);
                 <div class="nb-splash__overlay" aria-hidden="true"></div>
                 <span class="nb-splash__chip" aria-hidden="true">
                     <span class="nb-splash__chip-dot"></span>
-                    سری L3 • گارانتی رسمی ۱۲ تا ۱۸ ماه
+                    سری L3 • گارانتی رسمی ۱۲ ماه
                 </span>
             </div>
         </div>

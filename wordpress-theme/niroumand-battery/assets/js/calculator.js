@@ -77,12 +77,19 @@
         var priceEl = root.querySelector('[data-calc-price]');
         var buyLink = root.querySelector('[data-calc-buy]');
         var askLink = root.querySelector('[data-calc-ask]');
+        var provinceEl = root.querySelector('[data-calc-province]');
+        var cityEl = root.querySelector('[data-calc-city]');
+        var deliveryNote = root.querySelector('[data-calc-delivery-note]');
 
         var state = {
             carId: cars[0].id,
             audio: false,
             options: false,
             cold: false
+        };
+        var delivery = {
+            province: '',
+            city: ''
         };
 
         try {
@@ -98,6 +105,70 @@
                 }
             }
         } catch (e) {}
+
+        /* Residence/delivery location is shared with the homepage finder and
+           the battery finder page through sessionStorage (`nb_delivery`). */
+        try {
+            var savedDelivery = JSON.parse(window.sessionStorage.getItem('nb_delivery') || 'null');
+            if (savedDelivery && typeof savedDelivery === 'object') {
+                delivery.province = typeof savedDelivery.province === 'string' ? savedDelivery.province : '';
+                delivery.city = typeof savedDelivery.city === 'string' ? savedDelivery.city : '';
+            }
+        } catch (e) {}
+        if (provinceEl && delivery.province) {
+            var hasProvince = Array.prototype.some.call(provinceEl.options, function (opt) {
+                return opt.value === delivery.province;
+            });
+            if (!hasProvince) {
+                delivery.province = '';
+            }
+        }
+        if (provinceEl) {
+            provinceEl.value = delivery.province;
+        }
+        if (cityEl) {
+            cityEl.value = delivery.city;
+        }
+
+        function deliveryText() {
+            return [delivery.province, delivery.city].filter(Boolean).join(' — ');
+        }
+
+        function saveDelivery() {
+            try {
+                window.sessionStorage.setItem('nb_delivery', JSON.stringify({
+                    province: delivery.province,
+                    city: delivery.city
+                }));
+            } catch (e) {}
+        }
+
+        function paintDeliveryNote() {
+            if (!deliveryNote) {
+                return;
+            }
+            var loc = deliveryText();
+            deliveryNote.textContent = loc
+                ? ('باتری برای تحویل در «' + loc + '» هماهنگ می‌شود.')
+                : 'برای نمایش محل تحویل، استان و شهر محل سکونت را انتخاب کنید.';
+        }
+
+        if (provinceEl) {
+            provinceEl.addEventListener('change', function () {
+                delivery.province = provinceEl.value;
+                saveDelivery();
+                paintDeliveryNote();
+                updateResult();
+            });
+        }
+        if (cityEl) {
+            cityEl.addEventListener('input', function () {
+                delivery.city = cityEl.value.trim();
+                saveDelivery();
+                paintDeliveryNote();
+                updateResult();
+            });
+        }
 
         function findCatalogByAh(ah) {
             for (var i = 0; i < catalog.length; i++) {
@@ -139,7 +210,8 @@
             }
             if (noteEl) {
                 var extraText = bonus > 0 ? (' (با +' + toFa(bonus) + ' آمپر ضریب مصرف اضافی)') : '';
-                noteEl.textContent = car.note + extraText;
+                var deliverySuffix = deliveryText() ? (' • تحویل باتری به: ' + deliveryText()) : '';
+                noteEl.textContent = car.note + extraText + deliverySuffix;
             }
             if (priceEl) {
                 if (live && live.price_text) {
@@ -277,6 +349,7 @@
             });
         });
 
+        paintDeliveryNote();
         updateResult();
     }
 

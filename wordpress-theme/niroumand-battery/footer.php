@@ -73,7 +73,7 @@ $logo_url     = get_template_directory_uri() . '/assets/images/img_brand_logo.pn
             <div class="isp-footer-col">
                 <h4>خدمات مشتریان</h4>
                 <ul class="isp-footer-badges">
-                    <li>گارانتی رسمی ۱۲ تا ۱۸ ماه</li>
+                    <li>گارانتی رسمی ۱۲ ماه</li>
                     <li>ارسال سریع به سراسر ایران</li>
                     <li>تست دینام رایگان در شعب</li>
                     <li>پشتیبانی و مشاوره تخصصی</li>

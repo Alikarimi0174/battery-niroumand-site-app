@@ -31,7 +31,7 @@ $logo_url = get_template_directory_uri() . '/assets/images/img_brand_logo.png';
             <img src="<?php echo esc_url($logo_url); ?>" alt="لوگوی باتری نیرومند" width="72" height="72" loading="lazy">
             <div>
                 <h2>باتری نیرومند — سری L3</h2>
-                <p>باتری‌های سیلد کلسیمی سری L3 با ظرفیت‌های ۵۰ تا ۷۴ آمپرساعت و گارانتی رسمی ۱۲ تا ۱۸ ماه (مدت دقیق هر مدل در صفحه محصول).</p>
+                <p>باتری‌های سیلد کلسیمی سری L3 با ظرفیت‌های ۵۰ تا ۷۴ آمپرساعت و گارانتی رسمی ۱۲ ماه (مدت دقیق هر مدل در صفحه محصول).</p>
                 <p class="nb-brand-count"><?php echo esc_html(niroumand_fa_digits(count($products)) . ' محصول فعال'); ?></p>
                 <a href="<?php echo esc_url($shop_url); ?>" class="pb-pill-btn phosphor pb-spring">مشاهده محصولات برند</a>
             </div>

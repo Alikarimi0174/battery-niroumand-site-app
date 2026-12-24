@@ -1444,7 +1444,7 @@
         });
     }
 
-    /* Homepage finder band (v2.4.0) — hands off to /battery-finder/?car= */
+    /* Homepage finder band (v2.9.0) — car + residence/delivery location; hands off to /battery-finder/?car= */
     function initHomeFinder() {
         var form = $('#nbHomeFinder');
         if (!form) return;
@@ -1452,6 +1452,47 @@
         var modelSel = $('[data-home-model]', form);
         var provinceSel = $('[data-home-province]', form);
         var cityInput = $('[data-home-city]', form);
+        var hint = $('[data-home-hint]', form);
+        var deliveryEl = $('[data-home-delivery]', form);
+
+        function setHint(text) {
+            if (hint) hint.textContent = text || '';
+        }
+        function deliveryText() {
+            return [
+                provinceSel ? provinceSel.value : '',
+                cityInput ? cityInput.value.trim() : ''
+            ].filter(Boolean).join(' — ');
+        }
+        function paintDelivery() {
+            if (!deliveryEl) return;
+            var loc = deliveryText();
+            deliveryEl.textContent = loc ? ('محل تحویل: ' + loc) : '';
+        }
+        function saveDelivery() {
+            try {
+                window.sessionStorage.setItem('nb_delivery', JSON.stringify({
+                    province: provinceSel ? provinceSel.value : '',
+                    city: cityInput ? cityInput.value.trim() : ''
+                }));
+            } catch (err) {}
+        }
+
+        /* Restore previously chosen residence/delivery location. */
+        try {
+            var saved = JSON.parse(window.sessionStorage.getItem('nb_delivery') || 'null');
+            if (saved && typeof saved === 'object') {
+                if (provinceSel && saved.province) {
+                    var hasProvince = Array.prototype.some.call(provinceSel.options, function (opt) {
+                        return opt.value === saved.province;
+                    });
+                    if (hasProvince) provinceSel.value = saved.province;
+                }
+                if (cityInput && saved.city) cityInput.value = saved.city;
+            }
+        } catch (err) {}
+        paintDelivery();
+
         if (brandSel && modelSel) {
             brandSel.addEventListener('change', function () {
                 var brand = brandSel.value;
@@ -1461,21 +1502,44 @@
                     opt.disabled = opt.dataset.brand !== brand;
                 });
                 modelSel.value = '';
+                setHint('');
             });
         }
+        if (provinceSel) {
+            provinceSel.addEventListener('change', function () {
+                paintDelivery();
+                saveDelivery();
+                setHint('');
+            });
+        }
+        if (cityInput) {
+            cityInput.addEventListener('input', function () {
+                paintDelivery();
+                saveDelivery();
+                setHint('');
+            });
+        }
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
-            if (!modelSel || !modelSel.value) {
-                var hint = $('[data-home-hint]', form);
-                if (hint) hint.textContent = 'ابتدا سازنده و مدل خودرو را انتخاب کنید.';
+            if (!brandSel || !brandSel.value || !modelSel || !modelSel.value) {
+                setHint('ابتدا سازنده و مدل خودرو را انتخاب کنید.');
+                if (brandSel && !brandSel.value) brandSel.focus();
+                else if (modelSel) modelSel.focus();
                 return;
             }
-            try {
-                window.sessionStorage.setItem('nb_delivery', JSON.stringify({
-                    province: provinceSel ? provinceSel.value : '',
-                    city: cityInput ? cityInput.value.trim() : ''
-                }));
-            } catch (err) {}
+            if (!provinceSel || !provinceSel.value) {
+                setHint('استان محل سکونت / تحویل باتری را انتخاب کنید.');
+                if (provinceSel) provinceSel.focus();
+                return;
+            }
+            if (!cityInput || !cityInput.value.trim()) {
+                setHint('شهر محل سکونت / تحویل باتری را وارد کنید.');
+                if (cityInput) cityInput.focus();
+                return;
+            }
+            saveDelivery();
+            setHint('');
             window.location.href = (window.niroumandTheme && window.niroumandTheme.homeUrl ? window.niroumandTheme.homeUrl : '/') + 'battery-finder/?car=' + encodeURIComponent(modelSel.value);
         });
     }

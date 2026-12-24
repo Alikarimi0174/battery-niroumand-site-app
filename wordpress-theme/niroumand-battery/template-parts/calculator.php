@@ -16,6 +16,9 @@ $cars     = niroumand_get_car_profiles();
 $shop_url = class_exists('WooCommerce') ? wc_get_page_permalink('shop') : home_url('/');
 $adv_page = get_page_by_path('quick-advisor');
 $adv_url  = $adv_page ? get_permalink($adv_page) : home_url('/quick-advisor/');
+$calc_uid = function_exists('wp_unique_id') ? wp_unique_id('pb-calc-') : 'pb-calc';
+$provinces = function_exists('niroumand_get_ir_provinces') ? niroumand_get_ir_provinces() : array();
+$calc_cities = array('گنبد کاووس', 'کلاله', 'گرگان', 'تهران', 'کرج', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'اهواز', 'قم', 'رشت', 'ساری', 'بجنورد', 'بیرجند', 'زاهدان', 'کرمان', 'بندرعباس', 'ارومیه', 'اراک', 'کرمانشاه', 'زنجان', 'سنندج', 'همدان', 'یزد', 'قزوین');
 ?>
 <section class="pb-calc-card<?php echo $compact ? ' pb-calc-card--compact' : ''; ?>" id="pb-battery-calculator" data-pb-calculator>
     <div class="pb-section-header pb-calc-head">
@@ -70,6 +73,36 @@ $adv_url  = $adv_page ? get_permalink($adv_page) : home_url('/quick-advisor/');
             <?php echo $compact ? 'هوای سرد (+۴)' : 'آب‌و‌هوای سرد (+۴ آمپر)'; ?>
         </button>
     </div>
+
+    <?php if (!$compact) : ?>
+        <div class="pb-calc-delivery" data-calc-delivery>
+            <div class="pb-calc-delivery-head">
+                <strong class="pb-calc-delivery-title">محل سکونت و تحویل باتری</strong>
+                <span class="pb-calc-delivery-sub">استان و شهر محل سکونت خود را انتخاب کنید تا باتری برای تحویل در همان منطقه هماهنگ شود.</span>
+            </div>
+            <div class="pb-calc-delivery-grid">
+                <div>
+                    <label for="<?php echo esc_attr($calc_uid); ?>-province">استان محل سکونت / تحویل</label>
+                    <select id="<?php echo esc_attr($calc_uid); ?>-province" class="pb-select" data-calc-province autocomplete="address-level1">
+                        <option value="">انتخاب استان…</option>
+                        <?php foreach ($provinces as $province) : ?>
+                            <option value="<?php echo esc_attr($province); ?>"><?php echo esc_html($province); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <label for="<?php echo esc_attr($calc_uid); ?>-city">شهر محل سکونت / تحویل</label>
+                    <input type="text" id="<?php echo esc_attr($calc_uid); ?>-city" class="pb-input" placeholder="نام شهر" autocomplete="address-level2" list="<?php echo esc_attr($calc_uid); ?>-cities" data-calc-city>
+                </div>
+            </div>
+            <datalist id="<?php echo esc_attr($calc_uid); ?>-cities">
+                <?php foreach ($calc_cities as $city) : ?>
+                    <option value="<?php echo esc_attr($city); ?>"></option>
+                <?php endforeach; ?>
+            </datalist>
+            <p class="pb-calc-delivery-note" data-calc-delivery-note aria-live="polite">برای نمایش محل تحویل، استان و شهر محل سکونت را انتخاب کنید.</p>
+        </div>
+    <?php endif; ?>
 
     <div class="pb-calc-result" data-calc-result aria-live="polite">
         <div class="pb-calc-result-main">

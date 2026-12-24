@@ -64,7 +64,7 @@
         }
         var product = live[car.baseAh] || live[String(car.baseAh)] || null;
         var loc = [province.value, city.value.trim()].filter(Boolean).join(' — ');
-        resultLoc.textContent = loc ? ('محل تحویل: ' + loc) : '';
+        resultLoc.textContent = loc ? ('محل تحویل: ' + loc) : 'محل تحویل: هنوز انتخاب نشده است.';
         if (product && product.url) {
             resultBody.innerHTML =
                 '<p class="nb-finder-rec">برای <strong>' + esc(car.brand) + ' — ' + esc(car.model) + '</strong> ظرفیت پایهٔ تأییدشده <strong>' +
@@ -91,14 +91,30 @@
         result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
+    function saveDelivery() {
+        try {
+            window.sessionStorage.setItem('nb_delivery', JSON.stringify({
+                province: province.value,
+                city: city.value.trim()
+            }));
+        } catch (e) {}
+    }
+
     province.addEventListener('change', function () {
         city.disabled = !province.value;
         if (province.value) city.focus();
         setMsg(province.value ? '' : 'استان محل تحویل را انتخاب کنید.');
+        saveDelivery();
+        if (modelSel.value) showResult();
     });
     city.addEventListener('input', function () {
-        brandSel.disabled = city.value.trim() === '';
-        if (!brandSel.disabled) fillModels(), (modelSel.disabled = true);
+        var hasCity = city.value.trim() !== '';
+        brandSel.disabled = !hasCity;
+        if (hasCity && modelSel.options.length <= 1) {
+            fillModels();
+        }
+        saveDelivery();
+        if (modelSel.value) showResult();
     });
     brandSel.addEventListener('change', function () {
         fillModels();

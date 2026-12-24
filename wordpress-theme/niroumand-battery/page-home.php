@@ -2,18 +2,19 @@
 /**
  * Template Name: صفحه اصلی (فروشگاه آنلاین)
  *
- * Homepage Template (v2.8.0: moved from front-page.php so `/` can serve the
- * splash screen while the existing homepage stays available at `/home/`).
+ * Homepage Template (v2.9.0) — moved from front-page.php in v2.8.0 so `/` can
+ * serve the splash screen while the homepage stays available at `/home/`.
  * iShop-inspired phosphor-green/white identity for Niroumand Battery.
  *
  * Section order (structure first, animations layered on top):
- *  1) Hero Slider
- *  2) Quick battery categories (L3 circles) + service features strip
- *  3) Amazing Offers (green campaign banner + real countdown + product carousel)
+ *  1) Amazing Offers (above the slider — v2.9.0)
+ *  2) Vehicle battery finder with residence/delivery location (right) +
+ *     vertical rectangular hero slider on the left side (v2.9.0)
+ *  3) Quick battery categories (L3 circles) + service features strip
  *  4) Premium product grid (iShop white cards)
  *  5) Promotional discount banners (1 large blue + 2 compact green/phosphor)
  *  6) Why drivers choose Niroumand (deep-blue service box, v2.5.0)
- *  7) Battery amperage calculator (existing component)
+ *  7) Battery amperage calculator (existing component, with delivery location)
  *  8) Quick access + official notice
  *
  * @package niroumand-battery
@@ -48,58 +49,98 @@ $total_products = count($live_products) > 0 ? count($live_products) : count($cat
 $img_base = niroumand_products_image_base();
 ?>
 
-<!-- 1) Hero Slider -->
-<?php get_template_part('template-parts/home/hero-slider'); ?>
+<!-- 1) Amazing Offers (above the slider — v2.9.0) -->
+<?php
+get_template_part('template-parts/home/amazing-offers', null, array(
+    'products' => $offer_products,
+    'seeds'    => empty($offer_products) ? $seed_offer : array(),
+));
+?>
 
-<!-- 1.5) Vehicle battery finder band (v2.4.0) — hands off to /battery-finder/ -->
+<!-- 2) Vehicle battery finder + residence/delivery location (right) & vertical slider on the left (v2.9.0) -->
 <?php
 $finder_cars = niroumand_get_car_profiles();
 $finder_brands = array_values(array_unique(array_column($finder_cars, 'brand')));
 $finder_provinces = niroumand_get_ir_provinces();
+$finder_cities = array('گنبد کاووس', 'کلاله', 'گرگان', 'تهران', 'کرج', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'اهواز', 'قم', 'رشت', 'ساری', 'بجنورد', 'بیرجند', 'زاهدان', 'کرمان', 'بندرعباس', 'ارومیه', 'اراک', 'کرمانشاه', 'زنجان', 'سنندج', 'همدان', 'یزد', 'قزوین');
 ?>
-<section class="isp-section nb-home-finder" aria-labelledby="nb-home-finder-title">
+<section class="isp-section nb-home-stage" aria-labelledby="nb-home-finder-title">
     <div class="pb-container">
-        <div class="pb-card nb-home-finder-card">
-            <div class="nb-home-finder-text">
-                <span class="isp-kicker">انتخاب باتری بر اساس خودرو</span>
-                <h2 id="nb-home-finder-title">باتری مناسب خودروی شما چیست؟</h2>
-                <p>سازنده و مدل خودرو را انتخاب کنید؛ ظرفیت پایهٔ تأییدشده و باتری سازگار در صفحه انتخاب خودرو نمایش داده می‌شود. استان و شهر، محل تحویل شماست.</p>
+        <div class="nb-home-stage-grid">
+            <div class="nb-home-stage-hero">
+                <?php get_template_part('template-parts/home/hero-slider'); ?>
             </div>
-            <form id="nbHomeFinder" class="nb-home-finder-form">
-                <div>
-                    <label for="nbHomeProvince">استان محل تحویل</label>
-                    <select id="nbHomeProvince" data-home-province>
-                        <option value="">انتخاب استان…</option>
-                        <?php foreach ($finder_provinces as $province) : ?>
-                            <option value="<?php echo esc_attr($province); ?>"><?php echo esc_html($province); ?></option>
-                        <?php endforeach; ?>
-                    </select>
+
+            <div class="nb-home-stage-main">
+                <div class="pb-card nb-home-finder-card">
+                    <div class="nb-home-finder-text">
+                        <span class="isp-kicker">انتخاب باتری بر اساس خودرو</span>
+                        <h2 id="nb-home-finder-title">باتری مناسب خودروی شما چیست؟</h2>
+                        <p>ابتدا سازنده و مدل خودرو را انتخاب کنید؛ سپس استان و شهر محل سکونت خود را وارد کنید تا باتری سازگار برای تحویل در همان منطقه هماهنگ شود. ظرفیت پایهٔ تأییدشده و محصول سازگار در صفحه انتخاب خودرو نمایش داده می‌شود.</p>
+                    </div>
+
+                    <form id="nbHomeFinder" class="nb-home-finder-form" novalidate>
+                        <fieldset class="nb-home-finder-fieldset">
+                            <legend><span class="nb-home-finder-step">۱</span> خودروی شما</legend>
+                            <div class="nb-home-finder-grid">
+                                <div>
+                                    <label for="nbHomeBrand">سازنده خودرو</label>
+                                    <select id="nbHomeBrand" data-home-brand>
+                                        <option value="">انتخاب سازنده…</option>
+                                        <?php foreach ($finder_brands as $brand) : ?>
+                                            <option value="<?php echo esc_attr($brand); ?>"><?php echo esc_html($brand); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="nbHomeModel">مدل خودرو</label>
+                                    <select id="nbHomeModel" data-home-model>
+                                        <option value="">انتخاب مدل…</option>
+                                        <?php foreach ($finder_cars as $car) : ?>
+                                            <option value="<?php echo esc_attr($car['id']); ?>" data-brand="<?php echo esc_attr($car['brand']); ?>" hidden disabled><?php echo esc_html($car['model']); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="nb-home-finder-fieldset nb-home-finder-fieldset--delivery">
+                            <legend><span class="nb-home-finder-step">۲</span> محل سکونت و تحویل باتری</legend>
+                            <div class="nb-home-finder-grid">
+                                <div>
+                                    <label for="nbHomeProvince">استان محل سکونت / تحویل</label>
+                                    <select id="nbHomeProvince" data-home-province autocomplete="address-level1">
+                                        <option value="">انتخاب استان…</option>
+                                        <?php foreach ($finder_provinces as $province) : ?>
+                                            <option value="<?php echo esc_attr($province); ?>"><?php echo esc_html($province); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="nbHomeCity">شهر محل سکونت / تحویل</label>
+                                    <input type="text" id="nbHomeCity" data-home-city placeholder="نام شهر" autocomplete="address-level2" list="nbIrCities">
+                                </div>
+                            </div>
+                            <datalist id="nbIrCities">
+                                <?php foreach ($finder_cities as $city) : ?>
+                                    <option value="<?php echo esc_attr($city); ?>"></option>
+                                <?php endforeach; ?>
+                            </datalist>
+                        </fieldset>
+
+                        <div class="nb-home-finder-actions">
+                            <button type="submit" class="pb-pill-btn phosphor pb-spring">مشاهده باتری سازگار</button>
+                            <p class="nb-home-finder-delivery" data-home-delivery aria-live="polite"></p>
+                        </div>
+                        <p class="nb-home-finder-hint" data-home-hint aria-live="polite"></p>
+                    </form>
+
+                    <ul class="nb-home-finder-points" aria-label="نکات انتخاب باتری و تحویل">
+                        <li>ظرفیت پایهٔ تأییدشده برای خودروی شما، مبنای پیشنهاد باتری است.</li>
+                        <li>استان و شهر محل سکونت فقط برای هماهنگی تحویل باتری استفاده می‌شود.</li>
+                    </ul>
                 </div>
-                <div>
-                    <label for="nbHomeCity">شهر محل تحویل</label>
-                    <input type="text" id="nbHomeCity" data-home-city placeholder="نام شهر">
-                </div>
-                <div>
-                    <label for="nbHomeBrand">سازنده خودرو</label>
-                    <select id="nbHomeBrand" data-home-brand>
-                        <option value="">انتخاب سازنده…</option>
-                        <?php foreach ($finder_brands as $brand) : ?>
-                            <option value="<?php echo esc_attr($brand); ?>"><?php echo esc_html($brand); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div>
-                    <label for="nbHomeModel">مدل خودرو</label>
-                    <select id="nbHomeModel" data-home-model>
-                        <option value="">انتخاب مدل…</option>
-                        <?php foreach ($finder_cars as $car) : ?>
-                            <option value="<?php echo esc_attr($car['id']); ?>" data-brand="<?php echo esc_attr($car['brand']); ?>" hidden disabled><?php echo esc_html($car['model']); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <button type="submit" class="pb-pill-btn phosphor pb-spring">مشاهده باتری سازگار</button>
-                <p class="nb-home-finder-hint" data-home-hint aria-live="polite"></p>
-            </form>
+            </div>
         </div>
     </div>
 </section>
@@ -177,7 +218,7 @@ $finder_provinces = niroumand_get_ir_provinces();
                 </span>
                 <span class="isp-feature-text">
                     <strong>ضمانت اصالت و گارانتی رسمی</strong>
-                    <span>۱۲ تا ۱۸ ماه گارانتی شرکت باتری نیرومند</span>
+                    <span>۱۲ ماه گارانتی شرکت باتری نیرومند</span>
                 </span>
             </li>
             <li class="isp-feature">
@@ -223,14 +264,6 @@ $finder_provinces = niroumand_get_ir_provinces();
         </ul>
     </div>
 </section>
-
-<!-- 3) Amazing Offers -->
-<?php
-get_template_part('template-parts/home/amazing-offers', null, array(
-    'products' => $offer_products,
-    'seeds'    => empty($offer_products) ? $seed_offer : array(),
-));
-?>
 
 <!-- 4) Premium product grid -->
 <section class="isp-section isp-products" id="products" aria-labelledby="isp-products-title">
@@ -306,7 +339,7 @@ $foreign_cars = array_values(array_filter($finder_cars_all, function ($c) use ($
             </div>
             <div class="pb-card nb-vehicle-group nb-brand-band">
                 <h3>برند باتری نیرومند</h3>
-                <p>سری L3 سیلد کلسیمی در ظرفیت‌های ۵۰ تا ۷۴ آمپر با گارانتی رسمی ۱۲ تا ۱۸ ماه.</p>
+                <p>سری L3 سیلد کلسیمی در ظرفیت‌های ۵۰ تا ۷۴ آمپر با گارانتی رسمی ۱۲ ماه.</p>
                 <a href="<?php echo esc_url(home_url('/brands/')); ?>" class="pb-pill-btn phosphor pb-spring">مشاهده برندها و محصولات</a>
             </div>
         </div>
@@ -453,7 +486,7 @@ if (!empty($latest_posts)) :
             </details>
             <details class="nb-faq-item">
                 <summary>مدت گارانتی محصولات چقدر است؟</summary>
-                <p>مدت گارانتی هر محصول در صفحه همان محصول و جدول صفحه گارانتی درج شده است؛ محصولات فعلی سری L3 بین ۱۲ تا ۱۸ ماه گارانتی رسمی دارند.</p>
+                <p>مدت گارانتی هر محصول در صفحه همان محصول و جدول صفحه گارانتی درج شده است؛ محصولات فعلی سری L3 دارای ۱۲ ماه گارانتی رسمی هستند.</p>
             </details>
             <details class="nb-faq-item">
                 <summary>وضعیت سفارش را چطور پیگیری کنم؟</summary>
